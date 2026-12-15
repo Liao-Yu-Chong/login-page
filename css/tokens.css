@@ -1,0 +1,70 @@
+/* Tokens: every colour, face, radius, shadow and space on the page comes from here. */
+:root {
+  /* 4-point spacing: every step is a multiple of 4px (3xs kept at 4px so the scale never leaves the grid). */
+  --space-3xs: 4px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+
+  /* App type scale, 1.2 ratio from a 16px body. */
+  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.488rem;
+  --text-display-s: 1.728rem; --text-display: clamp(2.074rem, 1.2rem + 2.4vw, 3.583rem); --text-section: 1.728rem; --text-title: 1rem; --text-lead: 1.125rem;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+
+  --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+
+  /* 60:30:10 colour.
+     60  paper, the deep night ground (#0F1720): the page and the brand side.
+     30  paper-2, the slate surface (#1C2A36): the form panel, plus the neutrals derived from it.
+     10  accent, amber (#F2B544): the primary button, the focus ring, the active tab, links. Nothing else. */
+  --color-paper:   oklch(20.1% 0.022 252);   /* L0  ground            #0F1720 */
+  --color-paper-2: oklch(27.8% 0.029 245);   /* L1  panel             #1C2A36 */
+  --color-paper-3: oklch(32.5% 0.030 245);   /* L2  fields and tracks */
+  --color-paper-4: oklch(37.5% 0.030 245);   /* L3  thumb, hover lift */
+  --color-ink:     oklch(95% 0.010 245);
+  --color-ink-2:   oklch(84% 0.016 245);
+  --color-muted:   oklch(72% 0.022 245);
+  --color-rule:    oklch(42% 0.026 245);
+  --color-edge:    oklch(100% 0 0 / 0.06);   /* top-edge highlight on raised surfaces */
+  --color-accent:     oklch(81% 0.144 79);   /* #F2B544 */
+  --color-accent-2:   oklch(85% 0.130 82);   /* hover step */
+  --color-accent-ink: oklch(20.1% 0.022 252);
+  --color-focus:      oklch(82% 0.160 79);
+  --color-error:   oklch(72% 0.160 25);
+  --color-success: oklch(78% 0.140 155);
+  --color-strength-1: var(--color-error);
+  --color-strength-2: oklch(76% 0.140 55);
+  --color-strength-3: var(--color-accent);
+  --color-strength-4: var(--color-success);
+
+  /* Grain gradient on the brand side: two low-chroma bands of the ground's own hue, no glow. */
+  --grain-a: oklch(24% 0.034 250);
+  --grain-b: oklch(17% 0.020 255);
+  --grain-c: oklch(29% 0.040 235);
+  --grain-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+
+  /* Faces: Fontshare. Chinese falls back to the system's Traditional Chinese sans. */
+  --font-display: "Clash Grotesk", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Satoshi", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", ui-sans-serif, system-ui, sans-serif;
+  --font-outlier: var(--font-body);
+
+  /* Concentric radii: inner = outer - the gap between them, computed, never hand-set. */
+  --radius-shell: 28px;                                                           /* L1 form panel and brand panel */
+  --inset-track: var(--space-2xs);                                                /* segmented track padding */
+  --radius-control: 12px;                                                          /* fields, buttons, segmented track */
+  --radius-thumb: max(0px, calc(var(--radius-control) - var(--inset-track)));       /* 12 - 4 = 8 */
+  --inset-field-btn: var(--space-xs);
+  --radius-field-btn: max(0px, calc(var(--radius-control) - var(--inset-field-btn))); /* 12 - 8 = 4 */
+  --radius-check: 6px;
+  --radius-card: var(--radius-shell); --radius-pill: 999px; --rule-hair: 1px;
+
+  /* Surface elevation: higher means lighter and a longer, softer shadow. Offset and blur, never a glow. */
+  --shadow-e1: 0 1px 2px oklch(10% 0.02 252 / 0.45);
+  --shadow-e2: 0 2px 4px oklch(10% 0.02 252 / 0.35), 0 12px 32px oklch(10% 0.02 252 / 0.40);
+  --shadow-e3: 0 4px 8px oklch(10% 0.02 252 / 0.35), 0 24px 56px oklch(10% 0.02 252 / 0.45);
+  --shadow-inset: inset 0 1px 2px oklch(10% 0.02 252 / 0.5);   /* recessed tracks sit below their surface */
+  --shadow-card: var(--shadow-e2);
+
+  --tracking-display: -0.02em;
+  --control-h: 48px;
+}

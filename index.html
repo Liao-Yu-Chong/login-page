@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>登入或建立帳號</title>
+  <meta name="description" content="用電子郵件、Google、Apple 或 GitHub 登入，或花一分鐘建立新帳號。">
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=clash-grotesk@600&f[]=satoshi@400,700&display=swap">
+  <link rel="stylesheet" href="css/auth.css">
+  <script src="vendor/motion/motion.js" defer></script>
+  <script type="importmap">{ "imports": { "motion": "./vendor/motion-shim.js" } }</script>
+  <script type="module" src="js/auth.js"></script>
+</head>
+<body>
+  <main class="auth" data-mode="login">
+
+    <section class="brand" aria-labelledby="brand-title">
+      <div class="brand__grain" aria-hidden="true"></div>
+      <div class="brand__top">
+        <span class="wordmark"><span class="fill" data-fill="wordmark" data-i18n="wordmark">產品名稱</span></span>
+      </div>
+      <div class="brand__copy" data-swap>
+        <h1 id="brand-title" class="brand__title" data-i18n="brand.login.title">歡迎回來</h1>
+        <p class="brand__lede" data-i18n="brand.login.lede">登入後，從你上次停下的地方繼續。</p>
+      </div>
+      <div class="brand__foot">
+        <button class="btn-icon" type="button" id="grain-toggle" aria-pressed="false" data-i18n-attr="aria-label:grain.pause" aria-label="暫停背景動畫">
+          <span class="ico" data-icon="pause" aria-hidden="true"></span>
+          <span class="ico" data-icon="play" aria-hidden="true" hidden></span>
+        </button>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="帳號" data-i18n-attr="aria-label:panel.label">
+      <div class="panel__top">
+        <button class="btn btn--text" type="button" id="lang-toggle" data-i18n-attr="aria-label:lang.aria" aria-label="切換成英文">
+          <span class="ico" data-icon="languages" aria-hidden="true"></span>
+          <span data-i18n="lang.next">English</span>
+        </button>
+      </div>
+
+      <div class="panel__body">
+        <!-- Sign in and sign up share one form; the extra sign-up rows open and close. -->
+        <div class="view" id="view-auth" data-view="auth">
+          <div class="seg" role="tablist" aria-label="登入或註冊" data-i18n-attr="aria-label:seg.aria">
+            <span class="seg__thumb" aria-hidden="true"></span>
+            <button class="seg__tab" type="button" role="tab" id="tab-login" aria-selected="true" aria-controls="auth-form" data-mode-to="login" data-i18n="tab.login">登入</button>
+            <button class="seg__tab" type="button" role="tab" id="tab-signup" aria-selected="false" aria-controls="auth-form" data-mode-to="signup" tabindex="-1" data-i18n="tab.signup">註冊</button>
+          </div>
+
+          <div class="social" data-reveal style="--i:1">
+            <button class="btn btn--quiet" type="button" data-provider="Google" data-i18n-attr="aria-label:social.google" aria-label="使用 Google 繼續">
+              <span class="ico" data-icon="brand-google" aria-hidden="true"></span><span>Google</span>
+            </button>
+            <button class="btn btn--quiet" type="button" data-provider="Apple" data-i18n-attr="aria-label:social.apple" aria-label="使用 Apple 繼續">
+              <span class="ico" data-icon="brand-apple" aria-hidden="true"></span><span>Apple</span>
+            </button>
+            <button class="btn btn--quiet" type="button" data-provider="GitHub" data-i18n-attr="aria-label:social.github" aria-label="使用 GitHub 繼續">
+              <span class="ico" data-icon="brand-github" aria-hidden="true"></span><span>GitHub</span>
+            </button>
+          </div>
+
+          <p class="divider" data-reveal style="--i:2"><span data-i18n="divider">或使用電子郵件</span></p>
+
+          <form class="form" id="auth-form" data-endpoint="" novalidate aria-labelledby="tab-login">
+            <div class="collapse" data-only="signup" inert aria-hidden="true">
+              <div class="collapse__inner">
+                <div class="field">
+                  <span class="field__icon ico" data-icon="user" aria-hidden="true"></span>
+                  <input class="field__input" id="name" name="name" type="text" autocomplete="name" placeholder=" " required disabled aria-describedby="name-help">
+                  <label class="field__label" for="name" data-i18n="field.name">姓名</label>
+                </div>
+                <p class="field__help" id="name-help" aria-live="polite"></p>
+              </div>
+            </div>
+
+            <div class="stack" data-reveal style="--i:3">
+              <div class="field">
+                <span class="field__icon ico" data-icon="mail" aria-hidden="true"></span>
+                <input class="field__input" id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder=" " required aria-describedby="email-help">
+                <label class="field__label" for="email" data-i18n="field.email">電子郵件</label>
+              </div>
+              <p class="field__help" id="email-help" aria-live="polite"></p>
+            </div>
+
+            <div class="stack" data-reveal style="--i:4">
+              <div class="field">
+                <span class="field__icon ico" data-icon="lock" aria-hidden="true"></span>
+                <input class="field__input" id="password" name="password" type="password" autocomplete="current-password" placeholder=" " required minlength="8" aria-describedby="password-help">
+                <label class="field__label" for="password" data-i18n="field.password">密碼</label>
+                <button class="field__btn" type="button" id="pw-toggle" aria-pressed="false" aria-controls="password" data-i18n-attr="aria-label:pw.show" aria-label="顯示密碼">
+                  <span class="ico" data-icon="eye" aria-hidden="true"></span>
+                  <span class="ico" data-icon="eye-off" aria-hidden="true" hidden></span>
+                </button>
+              </div>
+              <p class="field__help" id="password-help" aria-live="polite"></p>
+            </div>
+
+            <div class="collapse" data-only="signup" inert aria-hidden="true">
+              <div class="collapse__inner">
+                <div class="meter" aria-hidden="true">
+                  <span class="meter__bar"></span><span class="meter__bar"></span><span class="meter__bar"></span><span class="meter__bar"></span>
+                </div>
+                <p class="meter__text" id="strength" data-i18n="strength.hint">至少 8 個字元，混合字母和數字。</p>
+                <div class="field">
+                  <span class="field__icon ico" data-icon="lock" aria-hidden="true"></span>
+                  <input class="field__input" id="confirm" name="confirm" type="password" autocomplete="new-password" placeholder=" " required disabled aria-describedby="confirm-help">
+                  <label class="field__label" for="confirm" data-i18n="field.confirm">確認密碼</label>
+                </div>
+                <p class="field__help" id="confirm-help" aria-live="polite"></p>
+              </div>
+            </div>
+
+            <div class="collapse is-open" data-only="login">
+              <div class="collapse__inner">
+                <div class="row">
+                  <label class="check">
+                    <input class="check__input" type="checkbox" name="remember">
+                    <span class="check__box" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7"/></svg></span>
+                    <span data-i18n="remember">記住我</span>
+                  </label>
+                  <button class="link" type="button" data-view-to="forgot" data-i18n="forgot.link">忘記密碼？</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="collapse" data-only="signup" inert aria-hidden="true">
+              <div class="collapse__inner">
+                <label class="check">
+                  <input class="check__input" type="checkbox" name="terms" id="terms" required disabled aria-describedby="terms-help">
+                  <span class="check__box" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7"/></svg></span>
+                  <span data-i18n="terms">我同意服務條款與隱私權政策</span>
+                </label>
+                <p class="field__help" id="terms-help" aria-live="polite"></p>
+              </div>
+            </div>
+
+            <button class="btn btn--primary" type="submit" data-reveal style="--i:5">
+              <span class="btn__label" data-i18n="submit.login">登入</span>
+              <span class="loader keep-motion" aria-hidden="true"></span>
+              <svg class="btn__done" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+            </button>
+            <p class="status" id="auth-status" role="status"></p>
+          </form>
+        </div>
+
+        <div class="view" id="view-forgot" data-view="forgot" hidden>
+          <button class="btn btn--text back" type="button" data-view-to="auth">
+            <span class="ico" data-icon="arrow-left" aria-hidden="true"></span>
+            <span data-i18n="forgot.back">返回登入</span>
+          </button>
+          <h2 class="panel__title" id="forgot-title" data-i18n="forgot.title">重設密碼</h2>
+          <form class="form" id="forgot-form" data-endpoint="" novalidate aria-labelledby="forgot-title">
+            <div class="stack">
+              <div class="field">
+                <span class="field__icon ico" data-icon="mail" aria-hidden="true"></span>
+                <input class="field__input" id="forgot-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder=" " required aria-describedby="forgot-email-help">
+                <label class="field__label" for="forgot-email" data-i18n="field.email">電子郵件</label>
+              </div>
+              <p class="field__help" id="forgot-email-help" aria-live="polite"></p>
+            </div>
+            <button class="btn btn--primary" type="submit">
+              <span class="btn__label" data-i18n="submit.forgot">寄送重設連結</span>
+              <span class="loader keep-motion" aria-hidden="true"></span>
+              <svg class="btn__done" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+            </button>
+            <p class="status" id="forgot-status" role="status"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

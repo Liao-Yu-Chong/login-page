@@ -72,58 +72,33 @@ function setBrandText(key) {
 
 const bandSvg = $('.band');
 const bandPath = $('.band__path');
-let bandMoving = false;
+const panelTop = $('.panel__top');
+const panelBody = $('.panel__body');
+let modeSwitching = false;
 
-// Each edge is one cubic from the top of the card to the bottom: [x0,y0, x1,y1, x2,y2, x3,y3].
-// A straight edge uses the same four points on one vertical line, so any edge can morph into any other.
-function bandGeometry(mode) {
+// The band is drawn once, for sign in: everything right of an S that runs from the form column's
+// left edge at the top to a bend into the brand side at the bottom. Both ends carry on along their
+// own tangents far past the card, so when the band turns, no corner ever shows inside the card.
+// Sign up is the same shape turned 180° about the card's centre (CSS: .auth[data-band="signup"]).
+function drawBand() {
   const W = app.clientWidth;
   const H = app.clientHeight;
-  const bend = Math.min(W * 0.18, 260);
-  const line = (x) => [x, 0, x, H / 3, x, (2 * H) / 3, x, H];
-  const s = (top, bottom) => { const mid = (top + bottom) / 2; return [top, 0, mid, H * 0.06, mid, H * 0.94, bottom, H]; };
-  if (mode === 'signup') {
-    const edge = (W * 5) / 12;                         // the form column's right edge
-    return { W, H, left: line(-2), right: s(edge, edge + bend) };
-  }
-  const edge = (W * 7) / 12;                           // the form column's left edge
-  return { W, H, left: s(edge, edge - bend), right: line(W + 2) };
+  const E = 2 * (W + H);
+  const top = (W * 7) / 12;
+  const bottom = top - Math.min(W * 0.18, 260);
+  const mid = (top + bottom) / 2;
+  const P0 = [top, 0], P1 = [mid, H * 0.06], P2 = [mid, H * 0.94], P3 = [bottom, H];
+  const unit = (dx, dy) => { const l = Math.hypot(dx, dy) || 1; return [dx / l, dy / l]; };
+  const tTop = unit(P0[0] - P1[0], P0[1] - P1[1]);   // continue up and out of the top end
+  const tBot = unit(P3[0] - P2[0], P3[1] - P2[1]);   // continue down and out of the bottom end
+  const T = [P0[0] + tTop[0] * E, P0[1] + tTop[1] * E];
+  const B = [P3[0] + tBot[0] * E, P3[1] + tBot[1] * E];
+  const f = (p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`;
+  bandSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  bandPath.setAttribute('d', `M${f(T)} L${f(P0)} C${f(P1)} ${f(P2)} ${f(P3)} L${f(B)} L${f([W + E, H + E])} L${f([W + E, -E])} Z`);
 }
 
-function bandD({ left: l, right: r }) {
-  const p = (a, i) => `${a[i].toFixed(1)},${a[i + 1].toFixed(1)}`;
-  return `M${p(l, 0)} C${p(l, 2)} ${p(l, 4)} ${p(l, 6)} L${p(r, 6)} C${p(r, 4)} ${p(r, 2)} ${p(r, 0)} Z`;
-}
-
-function drawBand(g) {
-  bandSvg.setAttribute('viewBox', `0 0 ${g.W} ${g.H}`);
-  bandPath.setAttribute('d', bandD(g));
-}
-
-const easeInOut = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
-const clamp01 = (x) => Math.min(1, Math.max(0, x));
-const lerpArr = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
-
-// The band slides across: its leading edge sets off first and straightens against the far wall,
-// the trailing edge follows and bends into the new S. Both sides of the card trade places behind it.
-function sweepBand(from, to, leading, duration = 900) {
-  return new Promise((resolve) => {
-    const start = performance.now();
-    const lag = 0.06;
-    const frame = (now) => {
-      const p = clamp01((now - start) / duration);
-      const lead = easeInOut(clamp01(p / (1 - lag)));
-      const trail = easeInOut(clamp01((p - lag) / (1 - lag)));
-      const kl = leading === 'left' ? lead : trail;
-      const kr = leading === 'left' ? trail : lead;
-      drawBand({ W: to.W, H: to.H, left: lerpArr(from.left, to.left, kl), right: lerpArr(from.right, to.right, kr) });
-      if (p < 1) requestAnimationFrame(frame); else resolve();
-    };
-    requestAnimationFrame(frame);
-  });
-}
-
-new ResizeObserver(() => { if (!bandMoving) drawBand(bandGeometry(state.mode)); }).observe(app);
+new ResizeObserver(drawBand).observe(app);
 
 /* ---------- Collapsible rows ---------- */
 
@@ -161,53 +136,61 @@ function applyMode(mode, focusTab) {
   setStatus(authForm, '');
 }
 
+// The form gathers down into a point and grows back up out of one: a funnel drawn with clip-path.
+const GATHER = [
+  { clipPath: 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)', transform: 'none', opacity: 1 },
+  { clipPath: 'polygon(16% 34%, 84% 34%, 60% 100%, 40% 100%)', transform: 'translateY(6%) scaleX(0.92)', opacity: 1, offset: 0.55 },
+  { clipPath: 'polygon(49% 88%, 51% 88%, 50% 100%, 50% 100%)', transform: 'translateY(26%) scaleX(0.6)', opacity: 0 },
+];
+const SPREAD = [...GATHER].reverse().map((k, i, a) => ({ ...k, offset: i === 0 ? 0 : i === a.length - 1 ? 1 : 0.45 }));
+
 async function setMode(mode, { focusTab = false, instant = false } = {}) {
-  if (bandMoving) return;
+  if (modeSwitching) return;
   const prev = state.mode;
   state.mode = mode;
 
   if (instant || prev === mode) {
+    app.dataset.band = mode;
     applyMode(mode, focusTab);
     setBrandText(mode);
-    drawBand(bandGeometry(mode));
     return;
   }
 
-  // Narrow screens and reduced motion: no sweep, the brand line simply swaps.
+  // Narrow screens and reduced motion: no turn, the brand line simply swaps.
   if (!wide.matches || reduced.matches) {
+    app.dataset.band = mode;
     applyMode(mode, focusTab);
-    drawBand(bandGeometry(mode));
     swapBrand(mode);
     return;
   }
 
-  // Wide: the band sweeps across while both sides fade out, trade places, and fade back in.
-  bandMoving = true;
-  const toLeft = mode === 'signup';                    // the form travels left when signing up
-  const dir = toLeft ? -1 : 1;
-  const sweep = sweepBand(bandGeometry(prev), bandGeometry(mode), toLeft ? 'left' : 'right');
-  const outOpts = { duration: 260, easing: 'cubic-bezier(0.7, 0, 0.84, 0)', fill: 'forwards' };
+  // Wide, in three beats that overlap:
+  // the form gathers down into a point while the S edge starts turning about the card's centre,
+  // the two sides trade places while the band is mid-turn, then the form grows back up out of a point.
+  modeSwitching = true;
+  app.dataset.band = mode;                             // the band's 180° turn is a CSS transition (900ms)
+  const fade = (el, from, to, opts) => el.animate([{ opacity: from }, { opacity: to }], opts);
   const outs = [
-    panel.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${dir * 40}px)` }], outOpts),
-    brand.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${-dir * 40}px)` }], outOpts),
+    panelBody.animate(GATHER, { duration: 380, easing: 'cubic-bezier(0.7, 0, 0.84, 0)', fill: 'forwards' }),
+    fade(panelTop, 1, 0, { duration: 200, fill: 'forwards' }),
+    fade(brand, 1, 0, { duration: 260, fill: 'forwards' }),
   ];
   await Promise.all(outs.map((a) => a.finished.catch(() => {})));
 
   applyMode(mode, false);
   setBrandText(mode);
-  await wait(240);
+  await wait(300);
 
-  const inOpts = { duration: 460, easing: EASE_OUT, fill: 'both' };
   const ins = [
-    panel.animate([{ opacity: 0, transform: `translateX(${-dir * 40}px)` }, { opacity: 1, transform: 'none' }], inOpts),
-    brand.animate([{ opacity: 0, transform: `translateX(${dir * 40}px)` }, { opacity: 1, transform: 'none' }], inOpts),
+    panelBody.animate(SPREAD, { duration: 520, easing: EASE_OUT, fill: 'both' }),
+    fade(panelTop, 0, 1, { duration: 320, delay: 200, fill: 'both' }),
+    fade(brand, 0, 1, { duration: 420, delay: 120, fill: 'both' }),
   ];
   outs.forEach((a) => a.cancel());
-  await Promise.all([sweep, ...ins.map((a) => a.finished.catch(() => {}))]);
+  await Promise.all(ins.map((a) => a.finished.catch(() => {})));
   ins.forEach((a) => a.cancel());
 
-  bandMoving = false;
-  drawBand(bandGeometry(mode));
+  modeSwitching = false;
   if (focusTab) tabs.find((tab) => tab.dataset.modeTo === mode)?.focus();
 }
 

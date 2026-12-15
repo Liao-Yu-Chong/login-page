@@ -34,7 +34,14 @@ body { min-height: 100dvh; padding: var(--space-sm); }
   pointer-events: none;
   filter: var(--shadow-band);
 }
-.band__path { fill: var(--color-paper-2); }
+.band__path {
+  fill: var(--color-paper-2);
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  transition: transform 900ms var(--ease-in-out);
+}
+/* Sign up: the same S, turned half a revolution about the card's centre. */
+.auth[data-band="signup"] .band__path { transform: rotate(-180deg); }
 
 /* Sign up mirrors the card: the form takes the left, the brand side the right (wide screens only). */
 @media (min-width: 60.0625rem) {
@@ -148,6 +155,7 @@ html:not(.js) .panel { background: var(--color-paper-2); color: var(--color-ink)
 .panel__top { display: flex; justify-content: flex-end; }
 
 .panel__body {
+  transform-origin: 50% 100%;
   align-self: center;
   justify-self: center;
   width: min(100%, 400px);
@@ -611,5 +619,5 @@ html:not(.js) .loader, html:not(.js) .btn__done { display: none; }
   .brand__grain { animation: none; }
   .js .panel, .js .brand__copy, .js [data-reveal] { animation: none; }
   .loader::before { animation-duration: 1800ms; }
-  .btn, .seg__thumb, .collapse, .field__label, .meter__bar::before { transition-duration: 0.01ms; }
+  .btn, .seg__thumb, .collapse, .field__label, .meter__bar::before, .band__path { transition-duration: 0.01ms; }
 }

@@ -47,23 +47,26 @@
     </div>
 
     <section class="panel" aria-label="帳號" data-i18n-attr="aria-label:panel.label">
-      <div class="panel__body">
+      <!-- Two slow pools of light behind the glass, so it has something to bend. -->
+      <div class="panel__glow" aria-hidden="true"><span></span><span></span></div>
+      <div class="panel__body glass spot">
+        <div class="ripples" aria-hidden="true"></div>
         <!-- Sign in and sign up share one form; the extra sign-up rows open and close. -->
         <div class="view" id="view-auth" data-view="auth">
-          <div class="seg" role="tablist" aria-label="登入或註冊" data-i18n-attr="aria-label:seg.aria">
+          <div class="seg spot" role="tablist" aria-label="登入或註冊" data-i18n-attr="aria-label:seg.aria">
             <span class="seg__thumb" aria-hidden="true"></span>
             <button class="seg__tab" type="button" role="tab" id="tab-login" aria-selected="true" aria-controls="auth-form" data-mode-to="login" data-i18n="tab.login">登入</button>
             <button class="seg__tab" type="button" role="tab" id="tab-signup" aria-selected="false" aria-controls="auth-form" data-mode-to="signup" tabindex="-1" data-i18n="tab.signup">註冊</button>
           </div>
 
           <div class="social" data-reveal style="--i:1">
-            <button class="btn btn--quiet" type="button" data-provider="Google" data-i18n-attr="aria-label:social.google" aria-label="使用 Google 繼續">
+            <button class="btn btn--quiet spot" type="button" data-provider="Google" data-i18n-attr="aria-label:social.google" aria-label="使用 Google 繼續">
               <span class="ico" data-icon="brand-google" aria-hidden="true"></span><span>Google</span>
             </button>
-            <button class="btn btn--quiet" type="button" data-provider="Apple" data-i18n-attr="aria-label:social.apple" aria-label="使用 Apple 繼續">
+            <button class="btn btn--quiet spot" type="button" data-provider="Apple" data-i18n-attr="aria-label:social.apple" aria-label="使用 Apple 繼續">
               <span class="ico" data-icon="brand-apple" aria-hidden="true"></span><span>Apple</span>
             </button>
-            <button class="btn btn--quiet" type="button" data-provider="GitHub" data-i18n-attr="aria-label:social.github" aria-label="使用 GitHub 繼續">
+            <button class="btn btn--quiet spot" type="button" data-provider="GitHub" data-i18n-attr="aria-label:social.github" aria-label="使用 GitHub 繼續">
               <span class="ico" data-icon="brand-github" aria-hidden="true"></span><span>GitHub</span>
             </button>
           </div>
@@ -73,7 +76,7 @@
           <form class="form" id="auth-form" data-endpoint="" novalidate aria-labelledby="tab-login">
             <div class="collapse" data-only="signup" inert aria-hidden="true">
               <div class="collapse__inner">
-                <div class="field">
+                <div class="field spot">
                   <span class="field__icon ico" data-icon="user" aria-hidden="true"></span>
                   <input class="field__input" id="name" name="name" type="text" autocomplete="name" placeholder=" " required disabled aria-describedby="name-help">
                   <label class="field__label" for="name" data-i18n="field.name">姓名</label>
@@ -83,7 +86,7 @@
             </div>
 
             <div class="stack" data-reveal style="--i:3">
-              <div class="field">
+              <div class="field spot">
                 <span class="field__icon ico" data-icon="mail" aria-hidden="true"></span>
                 <input class="field__input" id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder=" " required aria-describedby="email-help">
                 <label class="field__label" for="email" data-i18n="field.email">電子郵件</label>
@@ -92,7 +95,7 @@
             </div>
 
             <div class="stack" data-reveal style="--i:4">
-              <div class="field">
+              <div class="field spot">
                 <span class="field__icon ico" data-icon="lock" aria-hidden="true"></span>
                 <input class="field__input" id="password" name="password" type="password" autocomplete="current-password" placeholder=" " required minlength="8" aria-describedby="password-help">
                 <label class="field__label" for="password" data-i18n="field.password">密碼</label>
@@ -110,7 +113,7 @@
                   <span class="meter__bar"></span><span class="meter__bar"></span><span class="meter__bar"></span><span class="meter__bar"></span>
                 </div>
                 <p class="meter__text" id="strength" data-i18n="strength.hint">至少 8 個字元，混合字母和數字。</p>
-                <div class="field">
+                <div class="field spot">
                   <span class="field__icon ico" data-icon="lock" aria-hidden="true"></span>
                   <input class="field__input" id="confirm" name="confirm" type="password" autocomplete="new-password" placeholder=" " required disabled aria-describedby="confirm-help">
                   <label class="field__label" for="confirm" data-i18n="field.confirm">確認密碼</label>
@@ -160,7 +163,7 @@
           <h2 class="panel__title" id="forgot-title" data-i18n="forgot.title">重設密碼</h2>
           <form class="form" id="forgot-form" data-endpoint="" novalidate aria-labelledby="forgot-title">
             <div class="stack">
-              <div class="field">
+              <div class="field spot">
                 <span class="field__icon ico" data-icon="mail" aria-hidden="true"></span>
                 <input class="field__input" id="forgot-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder=" " required aria-describedby="forgot-email-help">
                 <label class="field__label" for="forgot-email" data-i18n="field.email">電子郵件</label>
@@ -178,6 +181,15 @@
       </div>
     </section>
   </main>
+
+  <!-- Refraction for the glass (Chromium reads it through backdrop-filter; other browsers keep the plain blur). -->
+  <svg class="defs" aria-hidden="true" focusable="false" width="0" height="0">
+    <filter id="glass-refract" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.008 0.012" numOctaves="2" seed="7" result="warp"/>
+      <feGaussianBlur in="warp" stdDeviation="2" result="soft"/>
+      <feDisplacementMap in="SourceGraphic" in2="soft" scale="38" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </svg>
 
   <!-- Language change: a solid circle spreads from the switch, covers the page, then folds back. -->
   <div class="veil" aria-hidden="true"><span class="veil__label"></span></div>

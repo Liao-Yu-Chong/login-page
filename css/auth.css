@@ -1,8 +1,10 @@
 /* Hallmark · shape: app screen · genre: modern-minimal · theme: custom · idea: "a night desk where the form is the one lit surface and amber marks the next step" · vibe: "deep slate night, one amber lamp"
  * paper: oklch(20.1% 0.022 252) · accent: oklch(81% 0.144 79) · display: Clash Grotesk · body: Satoshi
- * nav: none, a language switch in the panel corner · signature: one card whose brand side is a liquid that floods over the form and recedes to the other side when sign in and sign up trade places · states: default, hover, focus, active, disabled, loading, error, success
+ * nav: none, a language switch in the panel corner · signature: one card whose brand side is a liquid that floods over the form and recedes to the other side, with the form as a sheet of liquid glass whose edges catch the pointer's light · states: default, hover, focus, active, disabled, loading, error, success
  * axes: dark/grotesk-sans/warm · posture: restrained · contrast: pass · rules: concentric radius, 4-point spacing, three-layer depth, surface elevation, 60:30:10 · v2.0.0 */
 /* Hallmark · pre-emit critique: P3 H4 E4 S3 R4 V4 · weakest: S, no product name or facts were given; the wordmark is a marked slot and the copy stays plain until the owner supplies the product's own nouns */
+/* Hallmark · waive 29: the owner asked for the form as liquid glass; it is the one glass surface and sits over its own pools of light, not over content
+ * waive F24: the glass card's hairline is its lit rim, the light-catching edge that makes glass read as glass */
 @import url("./tokens.css");
 @import url("./base.css");
 
@@ -168,11 +170,109 @@ html:not(.js) .liquid-wrap { z-index: 0; }
 html:not(.js) .panel { background: var(--color-paper-2); color: var(--color-ink); }
 
 .panel__body {
+  position: relative;
+  z-index: 1;
   transform-origin: 50% 100%;
   align-self: center;
   justify-self: center;
-  width: min(100%, 400px);
-  padding-block: var(--space-xl);
+  width: min(100%, 440px);
+  padding: var(--space-lg);
+}
+
+/* ---------- Liquid glass ---------- */
+
+.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+/* Pools of light drifting behind the card. */
+.panel__glow { position: absolute; inset: 0; overflow: clip; pointer-events: none; }
+.panel__glow span {
+  position: absolute;
+  width: 46%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  filter: blur(40px);
+}
+.panel__glow span:first-child { top: 18%; left: 16%; background: var(--glow-a); animation: pool-a 18s var(--ease-in-out) infinite alternate; }
+.panel__glow span:last-child { bottom: 14%; right: 12%; background: var(--glow-b); animation: pool-b 22s var(--ease-in-out) infinite alternate; }
+@keyframes pool-a { to { transform: translate3d(40%, 30%, 0) scale(1.15); } }
+@keyframes pool-b { to { transform: translate3d(-45%, -35%, 0) scale(0.9); } }
+.auth.is-paused .panel__glow span { animation-play-state: paused; }
+
+/* The card: a tinted sheet that blurs and bends what is behind it, lit along its top-left rim. */
+.glass {
+  border: 1px solid var(--glass-rim);
+  border-radius: var(--radius-glass);
+  background: var(--glass-fill);
+  box-shadow: var(--shadow-glass);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+  backdrop-filter: blur(18px) saturate(1.6);
+}
+.refract .glass { backdrop-filter: url(#glass-refract) blur(10px) saturate(1.6); }
+
+/* Controls on the glass: thinner glass of their own, concentric with the card. */
+.panel .btn--quiet { background: var(--glass-fill-2); border-color: var(--glass-rim); box-shadow: var(--shadow-glass-control); }
+.panel .btn--quiet:hover { background: var(--glass-fill-3); }
+.panel .seg { background: var(--glass-well); box-shadow: var(--shadow-inset), inset 0 -1px 0 var(--glass-rim); }
+.panel .seg__thumb { background: var(--glass-fill-3); box-shadow: var(--shadow-glass-control); }
+.panel .field__input { background: var(--glass-fill-2); border-color: var(--glass-rim); box-shadow: var(--shadow-glass-control); }
+.panel .field__input:hover { border-color: var(--color-muted); background: var(--glass-fill-3); }
+.panel .field__input:focus-visible { outline-color: var(--color-focus); border-color: var(--color-accent); }
+.panel .field__input[aria-invalid="true"] { border-color: var(--color-error); }
+.panel .btn--primary { box-shadow: inset 0 1px 0 var(--glass-sheen), inset 0 -2px 0 var(--glass-shade), var(--shadow-e1); }
+/* On glass the label's notch becomes a small tag riding the field's top edge. */
+.panel .field__label::before { inset: 0 calc(var(--space-2xs) * -1); border-radius: var(--radius-field-btn); background: var(--glass-chip); }
+
+/* Spotlight: the edges near the pointer catch an accent light, fading with distance. js/auth.js
+   writes --x and --y on each surface; ::before is a ring (masked to the border), ::after a soft fill. */
+.spot { position: relative; }
+.field.spot { border-radius: var(--radius-control); }
+.spot::before,
+.spot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: var(--spot-on, 0);
+  transition: opacity var(--dur-short) var(--ease-out);
+}
+.spot::before {
+  inset: -1px;
+  padding: 1px;
+  background: radial-gradient(180px circle at var(--x, -999px) var(--y, -999px), var(--spot-ring), transparent 70%);
+  -webkit-mask: linear-gradient(var(--mask-solid) 0 0) content-box, linear-gradient(var(--mask-solid) 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(var(--mask-solid) 0 0) content-box exclude, linear-gradient(var(--mask-solid) 0 0);
+  z-index: 2;
+}
+.spot::after {
+  background: radial-gradient(260px circle at var(--x, -999px) var(--y, -999px), var(--spot-glow), transparent 70%);
+  z-index: 0;
+}
+.auth.is-lit { --spot-on: 1; }
+
+/* Click ripple: a soft disc and, 0.12s behind it, a ring; both grow from the press and fade. */
+.ripples {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  overflow: clip;
+  pointer-events: none;
+}
+.ripple {
+  position: absolute;
+  width: 176px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  translate: -50% -50%;
+  animation: ripple 850ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.ripple--fill { background: var(--ripple-fill); }
+.ripple--ring { border: 2px solid var(--ripple-ring); animation-delay: 120ms; }
+@keyframes ripple {
+  from { transform: scale(0); opacity: 1; }
+  to   { transform: scale(1); opacity: 0; }
 }
 
 .panel__title {
@@ -632,7 +732,8 @@ html:not(.js) .loader, html:not(.js) .btn__done { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .brand__grain { animation: none; }
+  .brand__grain, .panel__glow span { animation: none; }
+  .spot::before, .spot::after { display: none; }
   .js .panel, .js .brand__copy, .js [data-reveal] { animation: none; }
   .loader::before { animation-duration: 1800ms; }
   .btn, .seg__thumb, .collapse, .field__label, .meter__bar::before { transition-duration: 0.01ms; }

@@ -69,6 +69,28 @@
   --shadow-liquid: drop-shadow(0 6px 20px oklch(10% 0.02 252 / 0.6));   /* the liquid lifts off the slate along its edge */
   --shadow-card: var(--shadow-e2);
 
+  /* Liquid glass: the form floats as a sheet of glass over two slow pools of light. */
+  --glass-fill: oklch(100% 0 0 / 0.045);          /* the card's tint */
+  --glass-fill-2: oklch(100% 0 0 / 0.07);         /* controls on the card */
+  --glass-fill-3: oklch(100% 0 0 / 0.11);         /* controls on hover */
+  --glass-well: oklch(10% 0.02 252 / 0.32);       /* recessed track */
+  --glass-rim: oklch(100% 0 0 / 0.13);            /* hairline edge */
+  --glass-sheen: oklch(100% 0 0 / 0.30);          /* the lit top-left rim */
+  --glass-shade: oklch(10% 0.02 252 / 0.18);      /* the shaded bottom rim of the primary */
+  --mask-solid: oklch(0% 0 0);                    /* opaque layer for the spotlight ring's mask */
+  --glass-chip: oklch(25% 0.028 246 / 0.94);      /* the float label's tag on a glass field */
+  --radius-glass: calc(var(--radius-control) + var(--space-lg));   /* 12 + 24 = 36, concentric with the controls */
+  --shadow-glass: inset 1px 1px 0 var(--glass-sheen), inset -1px -1px 0 oklch(100% 0 0 / 0.05), inset 0 0 40px oklch(100% 0 0 / 0.035), var(--shadow-e3);
+  --shadow-glass-control: inset 0 1px 0 var(--glass-sheen), inset 0 -1px 0 oklch(100% 0 0 / 0.04), var(--shadow-e1);
+  --glow-a: oklch(81% 0.144 79 / 0.30);           /* amber pool */
+  --glow-b: oklch(60% 0.090 225 / 0.50);          /* teal pool */
+
+  /* Spotlight edge and click ripple: both take the accent. */
+  --spot-ring: oklch(81% 0.144 79 / 0.85);
+  --spot-glow: oklch(81% 0.144 79 / 0.07);
+  --ripple-fill: oklch(95% 0.010 245 / 0.14);
+  --ripple-ring: oklch(81% 0.144 79 / 0.60);
+
   --tracking-display: -0.02em;
   --control-h: 48px;
 }

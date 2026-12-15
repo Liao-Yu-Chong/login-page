@@ -72,6 +72,45 @@ function setBrandText(key) {
 
 const liquid = $('.liquid');
 const dropsLayer = $('.drops');
+/* ---------- Liquid glass: refraction, spotlight edges, click ripple ---------- */
+
+// Chromium bends the backdrop through an SVG filter; elsewhere the glass keeps its plain blur.
+if (navigator.userAgentData?.brands?.some((b) => b.brand === 'Chromium')) document.documentElement.classList.add('refract');
+
+const spots = () => document.querySelectorAll('.spot');
+let spotFrame = 0;
+let pointer = null;
+document.addEventListener('pointermove', (e) => {
+  if (e.pointerType !== 'mouse') return;
+  pointer = e;
+  if (spotFrame) return;
+  spotFrame = requestAnimationFrame(() => {
+    spotFrame = 0;
+    app.classList.add('is-lit');
+    for (const el of spots()) {
+      const r = el.getBoundingClientRect();
+      el.style.setProperty('--x', `${pointer.clientX - r.left}px`);
+      el.style.setProperty('--y', `${pointer.clientY - r.top}px`);
+    }
+  });
+});
+document.documentElement.addEventListener('pointerleave', () => app.classList.remove('is-lit'));
+
+const glassCard = $('.panel__body');
+const ripples = $('.ripples');
+glassCard.addEventListener('pointerdown', (e) => {
+  if (reduced.matches || e.button > 0) return;
+  const r = glassCard.getBoundingClientRect();
+  for (const kind of ['fill', 'ring']) {
+    const dot = document.createElement('span');
+    dot.className = `ripple ripple--${kind}`;
+    dot.style.left = `${e.clientX - r.left}px`;
+    dot.style.top = `${e.clientY - r.top}px`;
+    dot.addEventListener('animationend', () => dot.remove(), { once: true });
+    ripples.appendChild(dot);
+  }
+});
+
 const corner = $('.corner');
 // The signup wordmark stops short of the language switch; its width changes with the language.
 const measureCorner = () => app.style.setProperty('--corner-w', `${corner.offsetWidth}px`);

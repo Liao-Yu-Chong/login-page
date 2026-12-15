@@ -1,12 +1,12 @@
 /* Hallmark · shape: app screen · genre: modern-minimal · theme: custom · idea: "a night desk where the form is the one lit surface and amber marks the next step" · vibe: "deep slate night, one amber lamp"
  * paper: oklch(20.1% 0.022 252) · accent: oklch(81% 0.144 79) · display: Clash Grotesk · body: Satoshi
- * nav: none, a language switch in the panel corner · signature: one card cut by an S edge that sweeps across when sign in and sign up trade sides · states: default, hover, focus, active, disabled, loading, error, success
+ * nav: none, a language switch in the panel corner · signature: one card whose brand side is a liquid that floods over the form and recedes to the other side when sign in and sign up trade places · states: default, hover, focus, active, disabled, loading, error, success
  * axes: dark/grotesk-sans/warm · posture: restrained · contrast: pass · rules: concentric radius, 4-point spacing, three-layer depth, surface elevation, 60:30:10 · v2.0.0 */
 /* Hallmark · pre-emit critique: P3 H4 E4 S3 R4 V4 · weakest: S, no product name or facts were given; the wordmark is a marked slot and the copy stays plain until the owner supplies the product's own nouns */
 @import url("./tokens.css");
 @import url("./base.css");
 
-/* ---------- Shell: one card on the L0 ground, split by an S-shaped edge ---------- */
+/* ---------- Shell: one card on the L0 ground, split by a liquid edge ---------- */
 
 body { min-height: 100dvh; padding: var(--space-sm); }
 
@@ -14,41 +14,57 @@ body { min-height: 100dvh; padding: var(--space-sm); }
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   min-height: calc(100dvh - var(--space-sm) * 2);
   max-width: 1600px;
   margin-inline: auto;
   border-radius: var(--radius-shell);
   overflow: clip;
-  background: var(--color-paper);
+  background: var(--color-paper-2);
   box-shadow: inset 0 1px 0 var(--color-edge), var(--shadow-e2);
 }
 
-/* The form's side: an L1 slate band drawn as one SVG path, so its edge can be an S and can move. */
-.band {
+/* The brand side is a liquid: the grain clipped to a wavy edge drawn every frame (js/auth.js).
+   It sits above the form so it can flood over it, and below the brand copy. */
+.liquid-wrap {
   position: absolute;
   inset: 0;
-  z-index: 1;
-  width: 100%;
-  height: 100%;
+  z-index: 2;
   pointer-events: none;
-  filter: var(--shadow-band);
+  filter: var(--shadow-liquid);
 }
-.band__path {
-  fill: var(--color-paper-2);
-  transform-box: view-box;
-  transform-origin: 50% 50%;
-  transition: transform 900ms var(--ease-in-out);
+.liquid { position: absolute; inset: 0; overflow: clip; }
+.drops { position: absolute; inset: 0; }
+.drop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+  background: var(--color-drop);
 }
-/* Sign up: the same S, turned half a revolution about the card's centre. */
-.auth[data-band="signup"] .band__path { transform: rotate(-180deg); }
+/* Without script, or on narrow screens, there is no edge to draw: the grain stays behind the panel. */
+html:not(.js) .liquid-wrap { z-index: 0; }
 
-/* Sign up mirrors the card: the form takes the left, the brand side the right (wide screens only). */
+/* Sign up swaps the sides at the same half-and-half split: the form takes the left half, the brand side
+   the right half, and the brand's content leans to its outer edge (wide screens only). */
 @media (min-width: 60.0625rem) {
-  .auth[data-mode="signup"] { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
   .auth[data-mode="signup"] .panel { order: -1; }
-  .auth[data-mode="signup"] .brand { justify-items: end; text-align: end; }
+  .auth[data-mode="signup"] .brand { text-align: end; }
   .auth[data-mode="signup"] .brand__copy { justify-items: end; }
+  .auth[data-mode="signup"] .brand__foot { justify-content: flex-end; }
+  /* The wordmark moves to the top right too, and stops short of the language switch there. */
+  .auth[data-mode="signup"] .brand__top {
+    justify-content: flex-end;
+    padding-inline-end: max(0px, calc(var(--corner-w, 0px) + var(--space-sm)));
+  }
+}
+
+/* The language switch: fixed to the card's top right, above the liquid. */
+.corner {
+  position: absolute;
+  top: var(--space-lg);
+  right: var(--space-lg);
+  z-index: 4;
 }
 
 /* Language change: a solid veil grows from the switch in a circle, covers everything, then folds back (js/auth.js). */
@@ -76,7 +92,7 @@ body { min-height: 100dvh; padding: var(--space-sm); }
 
 .brand {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   display: grid;
   grid-template-rows: auto 1fr auto;
   gap: var(--space-xl);
@@ -101,7 +117,7 @@ body { min-height: 100dvh; padding: var(--space-sm); }
   to   { transform: translate3d(4%, 3%, 0) rotate(6deg); }
 }
 
-.brand__top { display: flex; align-items: center; }
+.brand__top { display: flex; align-items: center; min-height: var(--control-h); }
 
 .wordmark {
   font-family: var(--font-display);
@@ -143,16 +159,13 @@ body { min-height: 100dvh; padding: var(--space-sm); }
 
 .panel {
   position: relative;
-  z-index: 2;
+  z-index: 1;
   display: grid;
-  grid-template-rows: auto 1fr;
   padding: var(--space-lg);
   color: var(--color-ink);
 }
-/* Without script the band is not drawn, so the panel paints its own slate. */
+/* Without script the liquid is not drawn, so the panel paints its own slate over the grain. */
 html:not(.js) .panel { background: var(--color-paper-2); color: var(--color-ink); }
-
-.panel__top { display: flex; justify-content: flex-end; }
 
 .panel__body {
   transform-origin: 50% 100%;
@@ -602,11 +615,14 @@ html:not(.js) .loader, html:not(.js) .btn__done { display: none; }
 
 @media (max-width: 60rem) {
   .auth { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
-  .band { display: none; }
+  .liquid-wrap { z-index: 0; filter: none; }
+  .liquid { clip-path: none !important; }
+  .drops { display: none; }
   .panel { background: var(--color-paper-2); color: var(--color-ink); border-radius: var(--radius-shell) var(--radius-shell) 0 0; box-shadow: inset 0 1px 0 var(--color-edge); }
   .brand { gap: var(--space-lg); padding: var(--space-lg); }
   .brand__title { font-size: var(--text-3xl); }
-  .brand__foot { position: absolute; top: var(--space-md); right: var(--space-md); }
+  .corner { top: var(--space-sm); right: var(--space-sm); }
+  .brand { padding-top: var(--space-md); }
   .panel { padding: var(--space-md); }
   .panel__body { padding-block: var(--space-md) var(--space-lg); }
 }
@@ -619,5 +635,5 @@ html:not(.js) .loader, html:not(.js) .btn__done { display: none; }
   .brand__grain { animation: none; }
   .js .panel, .js .brand__copy, .js [data-reveal] { animation: none; }
   .loader::before { animation-duration: 1800ms; }
-  .btn, .seg__thumb, .collapse, .field__label, .meter__bar::before, .band__path { transition-duration: 0.01ms; }
+  .btn, .seg__thumb, .collapse, .field__label, .meter__bar::before { transition-duration: 0.01ms; }
 }

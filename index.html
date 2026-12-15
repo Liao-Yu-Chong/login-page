@@ -14,11 +14,13 @@
   <script type="module" src="js/auth.js"></script>
 </head>
 <body>
-  <main class="auth" data-mode="login" data-band="login">
-    <!-- One card. The grain is its ground; the slate band (drawn by js/auth.js) is the form's side,
-         cut from the brand side by an S-shaped edge that sweeps across when sign in and sign up trade places. -->
-    <div class="brand__grain" aria-hidden="true"></div>
-    <svg class="band" aria-hidden="true" focusable="false" preserveAspectRatio="none"><path class="band__path"/></svg>
+  <main class="auth" data-mode="login">
+    <!-- One card. The form sits on the slate; the brand side is a liquid layer above it (js/auth.js draws its
+         wavy edge). Switching floods the liquid over the whole card, swaps the sides underneath, then lets it recede. -->
+    <div class="liquid-wrap" aria-hidden="true">
+      <div class="liquid"><div class="brand__grain"></div></div>
+      <div class="drops"></div>
+    </div>
 
     <section class="brand" aria-labelledby="brand-title">
       <div class="brand__top">
@@ -36,14 +38,15 @@
       </div>
     </section>
 
-    <section class="panel" aria-label="帳號" data-i18n-attr="aria-label:panel.label">
-      <div class="panel__top">
-        <button class="btn btn--text" type="button" id="lang-toggle" data-i18n-attr="aria-label:lang.aria" aria-label="切換成英文">
-          <span class="ico" data-icon="languages" aria-hidden="true"></span>
-          <span data-i18n="lang.next">English</span>
-        </button>
-      </div>
+    <!-- The language switch keeps one place, the card's top right, whichever side the form is on. -->
+    <div class="corner">
+      <button class="btn btn--text" type="button" id="lang-toggle" data-i18n-attr="aria-label:lang.aria" aria-label="切換成英文">
+        <span class="ico" data-icon="languages" aria-hidden="true"></span>
+        <span data-i18n="lang.next">English</span>
+      </button>
+    </div>
 
+    <section class="panel" aria-label="帳號" data-i18n-attr="aria-label:panel.label">
       <div class="panel__body">
         <!-- Sign in and sign up share one form; the extra sign-up rows open and close. -->
         <div class="view" id="view-auth" data-view="auth">

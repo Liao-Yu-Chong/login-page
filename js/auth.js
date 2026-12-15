@@ -68,37 +68,135 @@ function setBrandText(key) {
   lede.textContent = t(lede.dataset.i18n);
 }
 
-/* ---------- The band: the form's slate side, cut from the brand side by an S edge ---------- */
+/* ---------- The liquid: the brand side, with a wavy edge that floods and recedes ---------- */
 
-const bandSvg = $('.band');
-const bandPath = $('.band__path');
-const panelTop = $('.panel__top');
-const panelBody = $('.panel__body');
+const liquid = $('.liquid');
+const dropsLayer = $('.drops');
+const corner = $('.corner');
+// The signup wordmark stops short of the language switch; its width changes with the language.
+const measureCorner = () => app.style.setProperty('--corner-w', `${corner.offsetWidth}px`);
+new ResizeObserver(measureCorner).observe(corner);
 let modeSwitching = false;
 
-// The band is drawn once, for sign in: everything right of an S that runs from the form column's
-// left edge at the top to a bend into the brand side at the bottom. Both ends carry on along their
-// own tangents far past the card, so when the band turns, no corner ever shows inside the card.
-// Sign up is the same shape turned 180° about the card's centre (CSS: .auth[data-band="signup"]).
-function drawBand() {
+// Each side of the liquid is an edge: { base, amp }. An edge at rest ripples around its base;
+// an edge pushed past the card's side (amp 0) is simply a straight line out of sight.
+const lq = { left: { base: 0, amp: 0 }, right: { base: 0, amp: 0 } };
+let tween = null;          // { from, to, start, duration, ease, resolve }
+let clock = 0;             // wave time in seconds
+let lastFrame = 0;
+let running = false;
+
+function restEdges(mode) {
   const W = app.clientWidth;
-  const H = app.clientHeight;
-  const E = 2 * (W + H);
-  const top = (W * 7) / 12;
-  const bottom = top - Math.min(W * 0.18, 260);
-  const mid = (top + bottom) / 2;
-  const P0 = [top, 0], P1 = [mid, H * 0.06], P2 = [mid, H * 0.94], P3 = [bottom, H];
-  const unit = (dx, dy) => { const l = Math.hypot(dx, dy) || 1; return [dx / l, dy / l]; };
-  const tTop = unit(P0[0] - P1[0], P0[1] - P1[1]);   // continue up and out of the top end
-  const tBot = unit(P3[0] - P2[0], P3[1] - P2[1]);   // continue down and out of the bottom end
-  const T = [P0[0] + tTop[0] * E, P0[1] + tTop[1] * E];
-  const B = [P3[0] + tBot[0] * E, P3[1] + tBot[1] * E];
-  const f = (p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`;
-  bandSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  bandPath.setAttribute('d', `M${f(T)} L${f(P0)} C${f(P1)} ${f(P2)} ${f(P3)} L${f(B)} L${f([W + E, H + E])} L${f([W + E, -E])} Z`);
+  const pad = 80;
+  const amp = Math.min(W * 0.02, 26);
+  return mode === 'signup'
+    ? { left: { base: W * 0.5, amp }, right: { base: W + pad, amp: 0 } }
+    : { left: { base: -pad, amp: 0 }, right: { base: W * 0.5, amp } };
 }
 
-new ResizeObserver(drawBand).observe(app);
+function edgePoints(edge, H, time, seed) {
+  const pts = [];
+  const N = 14;
+  for (let i = 0; i <= N; i++) {
+    const y = -40 + ((H + 80) * i) / N;
+    const k = (y / H) * Math.PI * 2;
+    const x = edge.base + edge.amp * (0.62 * Math.sin(k * 1.1 + time * 0.7 + seed) + 0.38 * Math.sin(k * 2.4 - time * 1.1 + seed * 2));
+    pts.push([x, y]);
+  }
+  return pts;
+}
+
+// Catmull-Rom through the points, written as cubic Béziers.
+function smooth(pts, first) {
+  let d = first ? `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}` : ` L${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += ` C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+  }
+  return d;
+}
+
+function drawLiquid() {
+  if (!wide.matches) { liquid.style.clipPath = ''; return; }
+  const H = app.clientHeight;
+  const left = edgePoints(lq.left, H, clock, 0.3);
+  const right = edgePoints(lq.right, H, clock, 1.9).reverse();
+  liquid.style.clipPath = `path('${smooth(left, true)}${smooth(right, false)} Z')`;
+}
+
+const easeInOut = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const easeOut = (x) => 1 - Math.pow(1 - x, 3);
+const lerp = (a, b, k) => a + (b - a) * k;
+
+function frame(now) {
+  const dt = Math.min(0.05, (now - (lastFrame || now)) / 1000);
+  lastFrame = now;
+  const paused = app.classList.contains('is-paused');
+  if (!paused || tween) clock += dt * (tween ? 2.6 : 1);   // the edge sloshes faster while it moves
+  if (tween) {
+    const p = Math.min(1, (now - tween.start) / tween.duration);
+    const k = tween.ease(p);
+    for (const side of ['left', 'right']) {
+      lq[side].base = lerp(tween.from[side].base, tween.to[side].base, k);
+      lq[side].amp = lerp(tween.from[side].amp, tween.to[side].amp, k);
+    }
+    if (p >= 1) { const done = tween.resolve; tween = null; done(); }
+  }
+  drawLiquid();
+  if ((!paused || tween) && wide.matches && !reduced.matches) requestAnimationFrame(frame);
+  else running = false;
+}
+
+function startLoop() {
+  if (running || reduced.matches || !wide.matches) { drawLiquid(); return; }
+  running = true;
+  lastFrame = 0;
+  requestAnimationFrame(frame);
+}
+
+function moveLiquid(to, duration, ease) {
+  return new Promise((resolve) => {
+    tween = {
+      from: { left: { ...lq.left }, right: { ...lq.right } },
+      to, start: performance.now(), duration, ease, resolve,
+    };
+    startLoop();
+  });
+}
+
+// Droplets thrown off an edge: small beads of the liquid that fly, shrink and vanish.
+function splash(side, dir, count = 12) {
+  if (reduced.matches || !wide.matches) return;
+  const H = app.clientHeight;
+  const pts = edgePoints(lq[side], H, clock, side === 'left' ? 0.3 : 1.9);
+  for (let i = 0; i < count; i++) {
+    const [x, y] = pts[1 + Math.floor(Math.random() * (pts.length - 2))];
+    const size = 5 + Math.random() * 11;
+    const el = document.createElement('span');
+    el.className = 'drop';
+    el.style.width = `${size}px`;
+    el.style.height = `${size}px`;
+    dropsLayer.appendChild(el);
+    const dx = dir * (30 + Math.random() * 110);
+    const dy = -40 + Math.random() * 90;
+    el.animate([
+      { transform: `translate(${x - size / 2}px, ${y - size / 2}px) scale(1)`, opacity: 1 },
+      { transform: `translate(${x + dx - size / 2}px, ${y + dy - size / 2}px) scale(0.2)`, opacity: 0 },
+    ], { duration: 520 + Math.random() * 380, delay: Math.random() * 120, easing: EASE_OUT, fill: 'both' })
+      .finished.catch(() => {}).then(() => el.remove());
+  }
+}
+
+new ResizeObserver(() => {
+  if (tween) return;
+  Object.assign(lq.left, restEdges(state.mode).left);
+  Object.assign(lq.right, restEdges(state.mode).right);
+  startLoop();
+}).observe(app);
+wide.addEventListener?.('change', () => startLoop());
 
 /* ---------- Collapsible rows ---------- */
 
@@ -136,58 +234,55 @@ function applyMode(mode, focusTab) {
   setStatus(authForm, '');
 }
 
-// The form gathers down into a point and grows back up out of one: a funnel drawn with clip-path.
-const GATHER = [
-  { clipPath: 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)', transform: 'none', opacity: 1 },
-  { clipPath: 'polygon(16% 34%, 84% 34%, 60% 100%, 40% 100%)', transform: 'translateY(6%) scaleX(0.92)', opacity: 1, offset: 0.55 },
-  { clipPath: 'polygon(49% 88%, 51% 88%, 50% 100%, 50% 100%)', transform: 'translateY(26%) scaleX(0.6)', opacity: 0 },
-];
-const SPREAD = [...GATHER].reverse().map((k, i, a) => ({ ...k, offset: i === 0 ? 0 : i === a.length - 1 ? 1 : 0.45 }));
-
 async function setMode(mode, { focusTab = false, instant = false } = {}) {
   if (modeSwitching) return;
   const prev = state.mode;
   state.mode = mode;
+  const rest = restEdges(mode);
 
-  if (instant || prev === mode) {
-    app.dataset.band = mode;
+  if (instant || prev === mode || !wide.matches || reduced.matches) {
     applyMode(mode, focusTab);
-    setBrandText(mode);
+    if (instant || prev === mode) setBrandText(mode); else swapBrand(mode);
+    Object.assign(lq.left, rest.left);
+    Object.assign(lq.right, rest.right);
+    startLoop();
     return;
   }
 
-  // Narrow screens and reduced motion: no turn, the brand line simply swaps.
-  if (!wide.matches || reduced.matches) {
-    app.dataset.band = mode;
-    applyMode(mode, focusTab);
-    swapBrand(mode);
-    return;
-  }
-
-  // Wide, in three beats that overlap:
-  // the form gathers down into a point while the S edge starts turning about the card's centre,
-  // the two sides trade places while the band is mid-turn, then the form grows back up out of a point.
+  // Wide, as in the reference: the liquid floods over the form, the sides swap underneath it,
+  // then the liquid's other edge recedes to reveal the form in its new place.
   modeSwitching = true;
-  app.dataset.band = mode;                             // the band's 180° turn is a CSS transition (900ms)
-  const fade = (el, from, to, opts) => el.animate([{ opacity: from }, { opacity: to }], opts);
-  const outs = [
-    panelBody.animate(GATHER, { duration: 380, easing: 'cubic-bezier(0.7, 0, 0.84, 0)', fill: 'forwards' }),
-    fade(panelTop, 1, 0, { duration: 200, fill: 'forwards' }),
-    fade(brand, 1, 0, { duration: 260, fill: 'forwards' }),
-  ];
-  await Promise.all(outs.map((a) => a.finished.catch(() => {})));
+  const W = app.clientWidth;
+  const pad = 80;
+  const wild = Math.min(W * 0.05, 60);                  // the edge sloshes harder while it moves
+  const toRight = mode === 'signup';                    // the liquid ends on the right when signing up
+  const lead = toRight ? 'right' : 'left';
+  const trail = toRight ? 'left' : 'right';
+  const dir = toRight ? 1 : -1;
 
+  brand.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' });
+
+  // 1. Flood: the free edge surges across the card and past its far side.
+  const flood = { left: { ...lq.left }, right: { ...lq.right } };
+  flood[lead] = { base: toRight ? W + pad : -pad, amp: wild };
+  setTimeout(() => splash(lead, dir), 260);
+  await moveLiquid(flood, 560, easeInOut);
+
+  // 2. Covered: swap everything underneath while nothing shows.
   applyMode(mode, false);
   setBrandText(mode);
-  await wait(300);
+  await wait(120);
 
+  // 3. Recede: the other edge pulls back to the far side and settles into a ripple.
+  const settle = { left: { ...rest.left }, right: { ...rest.right } };
+  const recede = moveLiquid(settle, 720, easeOut);
+  setTimeout(() => splash(trail, -dir, 9), 120);
+  const fadeIn = { duration: 420, delay: 260, easing: EASE_OUT, fill: 'both' };
   const ins = [
-    panelBody.animate(SPREAD, { duration: 520, easing: EASE_OUT, fill: 'both' }),
-    fade(panelTop, 0, 1, { duration: 320, delay: 200, fill: 'both' }),
-    fade(brand, 0, 1, { duration: 420, delay: 120, fill: 'both' }),
+    brand.animate([{ opacity: 0 }, { opacity: 1 }], fadeIn),
   ];
-  outs.forEach((a) => a.cancel());
-  await Promise.all(ins.map((a) => a.finished.catch(() => {})));
+  brand.getAnimations().forEach((a) => { if (!ins.includes(a) && a.playState !== 'running') a.cancel(); });
+  await Promise.all([recede, ...ins.map((a) => a.finished.catch(() => {}))]);
   ins.forEach((a) => a.cancel());
 
   modeSwitching = false;
@@ -394,6 +489,7 @@ $$('[data-provider]').forEach((btn) => btn.addEventListener('click', () => {
 const grainBtn = $('#grain-toggle');
 grainBtn.addEventListener('click', () => {
   const paused = app.classList.toggle('is-paused');
+  if (!paused) startLoop();
   grainBtn.setAttribute('aria-pressed', String(paused));
   const key = paused ? 'grain.play' : 'grain.pause';
   grainBtn.dataset.i18nAttr = `aria-label:${key}`;

@@ -59,22 +59,71 @@ async function swapBrand(key) {
   brandCopy.getAnimations?.().forEach((a) => a.cancel());
 }
 
-// Swap the two cards: measure, change the layout, then play each card from where it was (FLIP).
-function swapCards(mutate) {
-  const cards = [brand, panel];
-  const first = cards.map((el) => el.getBoundingClientRect().left);
-  mutate();
-  if (reduced.matches || !wide.matches) return;
-  cards.forEach((el, i) => {
-    const dx = first[i] - el.getBoundingClientRect().left;
-    if (!dx) return;
-    animate(el, [
-      { transform: `translateX(${dx}px)` },
-      { transform: `translateX(${dx / 2}px) scale(0.96)`, offset: 0.5 },
-      { transform: 'none' },
-    ], { duration: 680, easing: EASE_IN_OUT });
+function setBrandText(key) {
+  const title = $('.brand__title', brandCopy);
+  const lede = $('.brand__lede', brandCopy);
+  title.dataset.i18n = `brand.${key}.title`;
+  lede.dataset.i18n = `brand.${key}.lede`;
+  title.textContent = t(title.dataset.i18n);
+  lede.textContent = t(lede.dataset.i18n);
+}
+
+/* ---------- The band: the form's slate side, cut from the brand side by an S edge ---------- */
+
+const bandSvg = $('.band');
+const bandPath = $('.band__path');
+let bandMoving = false;
+
+// Each edge is one cubic from the top of the card to the bottom: [x0,y0, x1,y1, x2,y2, x3,y3].
+// A straight edge uses the same four points on one vertical line, so any edge can morph into any other.
+function bandGeometry(mode) {
+  const W = app.clientWidth;
+  const H = app.clientHeight;
+  const bend = Math.min(W * 0.18, 260);
+  const line = (x) => [x, 0, x, H / 3, x, (2 * H) / 3, x, H];
+  const s = (top, bottom) => { const mid = (top + bottom) / 2; return [top, 0, mid, H * 0.06, mid, H * 0.94, bottom, H]; };
+  if (mode === 'signup') {
+    const edge = (W * 5) / 12;                         // the form column's right edge
+    return { W, H, left: line(-2), right: s(edge, edge + bend) };
+  }
+  const edge = (W * 7) / 12;                           // the form column's left edge
+  return { W, H, left: s(edge, edge - bend), right: line(W + 2) };
+}
+
+function bandD({ left: l, right: r }) {
+  const p = (a, i) => `${a[i].toFixed(1)},${a[i + 1].toFixed(1)}`;
+  return `M${p(l, 0)} C${p(l, 2)} ${p(l, 4)} ${p(l, 6)} L${p(r, 6)} C${p(r, 4)} ${p(r, 2)} ${p(r, 0)} Z`;
+}
+
+function drawBand(g) {
+  bandSvg.setAttribute('viewBox', `0 0 ${g.W} ${g.H}`);
+  bandPath.setAttribute('d', bandD(g));
+}
+
+const easeInOut = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const clamp01 = (x) => Math.min(1, Math.max(0, x));
+const lerpArr = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
+
+// The band slides across: its leading edge sets off first and straightens against the far wall,
+// the trailing edge follows and bends into the new S. Both sides of the card trade places behind it.
+function sweepBand(from, to, leading, duration = 900) {
+  return new Promise((resolve) => {
+    const start = performance.now();
+    const lag = 0.06;
+    const frame = (now) => {
+      const p = clamp01((now - start) / duration);
+      const lead = easeInOut(clamp01(p / (1 - lag)));
+      const trail = easeInOut(clamp01((p - lag) / (1 - lag)));
+      const kl = leading === 'left' ? lead : trail;
+      const kr = leading === 'left' ? trail : lead;
+      drawBand({ W: to.W, H: to.H, left: lerpArr(from.left, to.left, kl), right: lerpArr(from.right, to.right, kr) });
+      if (p < 1) requestAnimationFrame(frame); else resolve();
+    };
+    requestAnimationFrame(frame);
   });
 }
+
+new ResizeObserver(() => { if (!bandMoving) drawBand(bandGeometry(state.mode)); }).observe(app);
 
 /* ---------- Collapsible rows ---------- */
 
@@ -94,12 +143,8 @@ function setCollapse(el, open) {
 
 /* ---------- Mode: sign in or sign up ---------- */
 
-function setMode(mode, { focusTab = false, instant = false } = {}) {
-  const prev = state.mode;
-  state.mode = mode;
-  if (instant || prev === mode) app.dataset.mode = mode;
-  else swapCards(() => { app.dataset.mode = mode; });
-
+function applyMode(mode, focusTab) {
+  app.dataset.mode = mode;
   tabs.forEach((tab) => {
     const on = tab.dataset.modeTo === mode;
     tab.setAttribute('aria-selected', String(on));
@@ -114,9 +159,56 @@ function setMode(mode, { focusTab = false, instant = false } = {}) {
   pwInput.autocomplete = mode === 'signup' ? 'new-password' : 'current-password';
   setSubmitLabel(authForm, `submit.${mode}`);
   setStatus(authForm, '');
+}
 
-  if (instant || prev === mode) return;
-  swapBrand(mode);
+async function setMode(mode, { focusTab = false, instant = false } = {}) {
+  if (bandMoving) return;
+  const prev = state.mode;
+  state.mode = mode;
+
+  if (instant || prev === mode) {
+    applyMode(mode, focusTab);
+    setBrandText(mode);
+    drawBand(bandGeometry(mode));
+    return;
+  }
+
+  // Narrow screens and reduced motion: no sweep, the brand line simply swaps.
+  if (!wide.matches || reduced.matches) {
+    applyMode(mode, focusTab);
+    drawBand(bandGeometry(mode));
+    swapBrand(mode);
+    return;
+  }
+
+  // Wide: the band sweeps across while both sides fade out, trade places, and fade back in.
+  bandMoving = true;
+  const toLeft = mode === 'signup';                    // the form travels left when signing up
+  const dir = toLeft ? -1 : 1;
+  const sweep = sweepBand(bandGeometry(prev), bandGeometry(mode), toLeft ? 'left' : 'right');
+  const outOpts = { duration: 260, easing: 'cubic-bezier(0.7, 0, 0.84, 0)', fill: 'forwards' };
+  const outs = [
+    panel.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${dir * 40}px)` }], outOpts),
+    brand.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${-dir * 40}px)` }], outOpts),
+  ];
+  await Promise.all(outs.map((a) => a.finished.catch(() => {})));
+
+  applyMode(mode, false);
+  setBrandText(mode);
+  await wait(240);
+
+  const inOpts = { duration: 460, easing: EASE_OUT, fill: 'both' };
+  const ins = [
+    panel.animate([{ opacity: 0, transform: `translateX(${-dir * 40}px)` }, { opacity: 1, transform: 'none' }], inOpts),
+    brand.animate([{ opacity: 0, transform: `translateX(${dir * 40}px)` }, { opacity: 1, transform: 'none' }], inOpts),
+  ];
+  outs.forEach((a) => a.cancel());
+  await Promise.all([sweep, ...ins.map((a) => a.finished.catch(() => {}))]);
+  ins.forEach((a) => a.cancel());
+
+  bandMoving = false;
+  drawBand(bandGeometry(mode));
+  if (focusTab) tabs.find((tab) => tab.dataset.modeTo === mode)?.focus();
 }
 
 tabs.forEach((tab) => {
@@ -318,7 +410,7 @@ $$('[data-provider]').forEach((btn) => btn.addEventListener('click', () => {
 
 const grainBtn = $('#grain-toggle');
 grainBtn.addEventListener('click', () => {
-  const paused = brand.classList.toggle('is-paused');
+  const paused = app.classList.toggle('is-paused');
   grainBtn.setAttribute('aria-pressed', String(paused));
   const key = paused ? 'grain.play' : 'grain.pause';
   grainBtn.dataset.i18nAttr = `aria-label:${key}`;

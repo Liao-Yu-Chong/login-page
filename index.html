@@ -15,9 +15,12 @@
 </head>
 <body>
   <main class="auth" data-mode="login">
+    <!-- One card. The grain is its ground; the slate band (drawn by js/auth.js) is the form's side,
+         cut from the brand side by an S-shaped edge that sweeps across when sign in and sign up trade places. -->
+    <div class="brand__grain" aria-hidden="true"></div>
+    <svg class="band" aria-hidden="true" focusable="false" preserveAspectRatio="none"><path class="band__path"/></svg>
 
     <section class="brand" aria-labelledby="brand-title">
-      <div class="brand__grain" aria-hidden="true"></div>
       <div class="brand__top">
         <span class="wordmark"><span class="fill" data-fill="wordmark" data-i18n="wordmark">產品名稱</span></span>
       </div>

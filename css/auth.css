@@ -1,29 +1,47 @@
 /* Hallmark · shape: app screen · genre: modern-minimal · theme: custom · idea: "a night desk where the form is the one lit surface and amber marks the next step" · vibe: "deep slate night, one amber lamp"
  * paper: oklch(20.1% 0.022 252) · accent: oklch(81% 0.144 79) · display: Clash Grotesk · body: Satoshi
- * nav: none, a language switch in the panel corner · signature: the sign in and sign up switch that slides the extra rows open · states: default, hover, focus, active, disabled, loading, error, success
+ * nav: none, a language switch in the panel corner · signature: one card cut by an S edge that sweeps across when sign in and sign up trade sides · states: default, hover, focus, active, disabled, loading, error, success
  * axes: dark/grotesk-sans/warm · posture: restrained · contrast: pass · rules: concentric radius, 4-point spacing, three-layer depth, surface elevation, 60:30:10 · v2.0.0 */
 /* Hallmark · pre-emit critique: P3 H4 E4 S3 R4 V4 · weakest: S, no product name or facts were given; the wordmark is a marked slot and the copy stays plain until the owner supplies the product's own nouns */
 @import url("./tokens.css");
 @import url("./base.css");
 
-/* ---------- Shell: L0 ground, two panels ---------- */
+/* ---------- Shell: one card on the L0 ground, split by an S-shaped edge ---------- */
 
-body { min-height: 100dvh; }
+body { min-height: 100dvh; padding: var(--space-sm); }
 
 .auth {
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  gap: var(--space-sm);
-  min-height: 100dvh;
+  min-height: calc(100dvh - var(--space-sm) * 2);
   max-width: 1600px;
   margin-inline: auto;
-  padding: var(--space-sm);
+  border-radius: var(--radius-shell);
+  overflow: clip;
+  background: var(--color-paper);
+  box-shadow: inset 0 1px 0 var(--color-edge), var(--shadow-e2);
 }
 
-/* Sign up mirrors the shell: the form moves left, the brand side right (wide screens only). */
+/* The form's side: an L1 slate band drawn as one SVG path, so its edge can be an S and can move. */
+.band {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  filter: var(--shadow-band);
+}
+.band__path { fill: var(--color-paper-2); }
+
+/* Sign up mirrors the card: the form takes the left, the brand side the right (wide screens only). */
 @media (min-width: 60.0625rem) {
   .auth[data-mode="signup"] { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
   .auth[data-mode="signup"] .panel { order: -1; }
+  .auth[data-mode="signup"] .brand { justify-items: end; text-align: end; }
+  .auth[data-mode="signup"] .brand__copy { justify-items: end; }
 }
 
 /* Language change: a solid veil grows from the switch in a circle, covers everything, then folds back (js/auth.js). */
@@ -51,14 +69,11 @@ body { min-height: 100dvh; }
 
 .brand {
   position: relative;
-  isolation: isolate;
+  z-index: 2;
   display: grid;
   grid-template-rows: auto 1fr auto;
   gap: var(--space-xl);
   padding: var(--space-xl);
-  border-radius: var(--radius-shell);
-  overflow: clip;
-  background: var(--color-paper);
 }
 
 .brand__grain {
@@ -72,7 +87,7 @@ body { min-height: 100dvh; }
   background-blend-mode: soft-light, normal;
   animation: grain-drift 26s var(--ease-in-out) infinite alternate;
 }
-.brand.is-paused .brand__grain { animation-play-state: paused; }
+.auth.is-paused .brand__grain { animation-play-state: paused; }
 
 @keyframes grain-drift {
   from { transform: translate3d(-4%, -2%, 0) rotate(0deg); }
@@ -121,15 +136,14 @@ body { min-height: 100dvh; }
 
 .panel {
   position: relative;
-  z-index: var(--z-raised);
+  z-index: 2;
   display: grid;
   grid-template-rows: auto 1fr;
   padding: var(--space-lg);
-  border-radius: var(--radius-shell);
-  background: var(--color-paper-2);
   color: var(--color-ink);
-  box-shadow: inset 0 1px 0 var(--color-edge), var(--shadow-e2);
 }
+/* Without script the band is not drawn, so the panel paints its own slate. */
+html:not(.js) .panel { background: var(--color-paper-2); color: var(--color-ink); }
 
 .panel__top { display: flex; justify-content: flex-end; }
 
@@ -580,6 +594,8 @@ html:not(.js) .loader, html:not(.js) .btn__done { display: none; }
 
 @media (max-width: 60rem) {
   .auth { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .band { display: none; }
+  .panel { background: var(--color-paper-2); color: var(--color-ink); border-radius: var(--radius-shell) var(--radius-shell) 0 0; box-shadow: inset 0 1px 0 var(--color-edge); }
   .brand { gap: var(--space-lg); padding: var(--space-lg); }
   .brand__title { font-size: var(--text-3xl); }
   .brand__foot { position: absolute; top: var(--space-md); right: var(--space-md); }

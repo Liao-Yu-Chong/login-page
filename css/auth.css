@@ -1,7 +1,7 @@
-/* Hallmark · shape: app screen · genre: modern-minimal · theme: custom · idea: "a night desk where the form is the one lit surface and amber marks the next step" · vibe: "deep slate night, one amber lamp"
- * paper: oklch(20.1% 0.022 252) · accent: oklch(81% 0.144 79) · display: Clash Grotesk · body: Satoshi
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: custom · idea: "a stone-grey card where the form is a carbon pane and one orange marks the next step" · vibe: "stone and carbon, one safety-orange signal"
+ * paper: oklch(23.1% 0.006 271) · stone: oklch(48.7% 0.015 256) · accent: oklch(68.7% 0.210 41) · display: Clash Grotesk · body: Satoshi
  * nav: none, a language switch in the panel corner · signature: one card whose brand side is a liquid that floods over the form and recedes to the other side, with the form as a sheet of liquid glass whose edges catch the pointer's light · states: default, hover, focus, active, disabled, loading, error, success
- * axes: dark/grotesk-sans/warm · posture: restrained · contrast: pass · rules: concentric radius, 4-point spacing, three-layer depth, surface elevation, 60:30:10 · v2.0.0 */
+ * axes: dark/grotesk-sans/neutral · posture: restrained · contrast: pass · rules: concentric radius, 4-point spacing, three-layer depth, surface elevation, 60:30:10 · v2.0.0 */
 /* Hallmark · pre-emit critique: P3 H4 E4 S3 R4 V4 · weakest: S, no product name or facts were given; the wordmark is a marked slot and the copy stays plain until the owner supplies the product's own nouns */
 /* Hallmark · waive 29: the owner asked for the form as liquid glass; it is the one glass surface and sits over its own pools of light, not over content
  * waive F24: the glass card's hairline is its lit rim, the light-catching edge that makes glass read as glass */
@@ -130,9 +130,9 @@ html:not(.js) .liquid-wrap { z-index: 0; }
 
 .fill {
   padding: 0 var(--space-2xs);
-  border: 1px dashed var(--color-muted);
+  border: 1px dashed var(--color-ink-2);
   border-radius: var(--radius-field-btn);
-  color: var(--color-muted);
+  color: var(--color-ink-2);
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }

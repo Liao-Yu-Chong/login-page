@@ -14,36 +14,36 @@
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
 
   /* 60:30:10 colour.
-     60  paper, the deep night ground (#0F1720): the page and the brand side.
-     30  paper-2, the slate surface (#1C2A36): the form panel, plus the neutrals derived from it.
-     10  accent, amber (#F2B544): the primary button, the focus ring, the active tab, links. Nothing else. */
-  --color-paper:   oklch(20.1% 0.022 252);   /* L0  ground            #0F1720 */
-  --color-paper-2: oklch(27.8% 0.029 245);   /* L1  panel             #1C2A36 */
-  --color-paper-3: oklch(32.5% 0.030 245);   /* L2  fields and tracks */
-  --color-paper-4: oklch(37.5% 0.030 245);   /* L3  thumb, hover lift */
-  --color-ink:     oklch(95% 0.010 245);
-  --color-ink-2:   oklch(84% 0.016 245);
-  --color-muted:   oklch(72% 0.022 245);
-  --color-rule:    oklch(42% 0.026 245);
+     60  stone, a cool mid grey (#5A6068): the brand side, the liquid that floods the card.
+     30  carbon, a near black (#1C1D20): the form side and the glass card's ground, plus the neutrals derived from it.
+     10  accent, safety orange (#FF5F00): the primary button, the focus ring, the active field, links, the spotlight. Nothing else. */
+  --color-paper:   oklch(17.5% 0.005 271);   /* L0  the page around the card */
+  --color-paper-2: oklch(23.1% 0.006 271);   /* L1  form side            #1C1D20 */
+  --color-paper-3: oklch(28.0% 0.007 268);   /* L2  fields and tracks */
+  --color-paper-4: oklch(33.0% 0.008 265);   /* L3  thumb, hover lift */
+  --color-ink:     oklch(96% 0.004 260);
+  --color-ink-2:   oklch(88% 0.007 260);
+  --color-muted:   oklch(72% 0.010 260);
+  --color-rule:    oklch(40% 0.010 262);
   --color-edge:    oklch(100% 0 0 / 0.06);   /* top-edge highlight on raised surfaces */
-  --color-accent:     oklch(81% 0.144 79);   /* #F2B544 */
-  --color-accent-2:   oklch(85% 0.130 82);   /* hover step */
-  --color-accent-ink: oklch(20.1% 0.022 252);
-  --color-focus:      oklch(82% 0.160 79);
+  --color-accent:     oklch(68.7% 0.210 41);   /* #FF5F00 */
+  --color-accent-2:   oklch(73% 0.190 46);     /* hover step */
+  --color-accent-ink: oklch(23.1% 0.006 271);  /* carbon on orange, 5.5:1 */
+  --color-focus:      oklch(74% 0.190 46);
   --color-veil:     var(--color-accent);       /* the language-change circle: a full-screen moment of the 10% */
   --color-veil-ink: var(--color-accent-ink);
-  --color-error:   oklch(72% 0.160 25);
+  --color-error:   oklch(70% 0.170 12);
   --color-success: oklch(78% 0.140 155);
   --color-strength-1: var(--color-error);
-  --color-strength-2: oklch(76% 0.140 55);
-  --color-strength-3: var(--color-accent);
+  --color-strength-2: var(--color-accent);
+  --color-strength-3: oklch(84% 0.150 92);
   --color-strength-4: var(--color-success);
 
-  /* Grain gradient on the brand side: two low-chroma bands of the ground's own hue, no glow. */
-  --grain-a: oklch(24% 0.034 250);
-  --grain-b: oklch(17% 0.020 255);
-  --grain-c: oklch(29% 0.040 235);
-  --color-drop: oklch(30% 0.042 238);   /* droplets thrown off the liquid edge */
+  /* Grain gradient on the brand side: three close tones of the stone grey, no glow. */
+  --grain-a: oklch(48.7% 0.015 256);   /* #5A6068 */
+  --grain-b: oklch(44.5% 0.014 258);
+  --grain-c: oklch(53% 0.016 254);
+  --color-drop: oklch(51% 0.016 255);   /* droplets thrown off the liquid edge */
   --grain-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 
   /* Faces: Fontshare. Chinese falls back to the system's Traditional Chinese sans. */
@@ -62,34 +62,34 @@
   --radius-card: var(--radius-shell); --radius-pill: 999px; --rule-hair: 1px;
 
   /* Surface elevation: higher means lighter and a longer, softer shadow. Offset and blur, never a glow. */
-  --shadow-e1: 0 1px 2px oklch(10% 0.02 252 / 0.45);
-  --shadow-e2: 0 2px 4px oklch(10% 0.02 252 / 0.35), 0 12px 32px oklch(10% 0.02 252 / 0.40);
-  --shadow-e3: 0 4px 8px oklch(10% 0.02 252 / 0.35), 0 24px 56px oklch(10% 0.02 252 / 0.45);
-  --shadow-inset: inset 0 1px 2px oklch(10% 0.02 252 / 0.5);   /* recessed tracks sit below their surface */
-  --shadow-liquid: drop-shadow(0 6px 20px oklch(10% 0.02 252 / 0.6));   /* the liquid lifts off the slate along its edge */
+  --shadow-e1: 0 1px 2px oklch(8% 0.005 271 / 0.45);
+  --shadow-e2: 0 2px 4px oklch(8% 0.005 271 / 0.35), 0 12px 32px oklch(8% 0.005 271 / 0.40);
+  --shadow-e3: 0 4px 8px oklch(8% 0.005 271 / 0.35), 0 24px 56px oklch(8% 0.005 271 / 0.45);
+  --shadow-inset: inset 0 1px 2px oklch(8% 0.005 271 / 0.5);   /* recessed tracks sit below their surface */
+  --shadow-liquid: drop-shadow(0 6px 20px oklch(8% 0.005 271 / 0.6));   /* the liquid lifts off the slate along its edge */
   --shadow-card: var(--shadow-e2);
 
   /* Liquid glass: the form floats as a sheet of glass over two slow pools of light. */
   --glass-fill: oklch(100% 0 0 / 0.045);          /* the card's tint */
   --glass-fill-2: oklch(100% 0 0 / 0.07);         /* controls on the card */
   --glass-fill-3: oklch(100% 0 0 / 0.11);         /* controls on hover */
-  --glass-well: oklch(10% 0.02 252 / 0.32);       /* recessed track */
+  --glass-well: oklch(8% 0.005 271 / 0.32);       /* recessed track */
   --glass-rim: oklch(100% 0 0 / 0.13);            /* hairline edge */
   --glass-sheen: oklch(100% 0 0 / 0.30);          /* the lit top-left rim */
-  --glass-shade: oklch(10% 0.02 252 / 0.18);      /* the shaded bottom rim of the primary */
+  --glass-shade: oklch(8% 0.005 271 / 0.18);      /* the shaded bottom rim of the primary */
   --mask-solid: oklch(0% 0 0);                    /* opaque layer for the spotlight ring's mask */
-  --glass-chip: oklch(25% 0.028 246 / 0.94);      /* the float label's tag on a glass field */
+  --glass-chip: oklch(25% 0.006 270 / 0.94);      /* the float label's tag on a glass field */
   --radius-glass: calc(var(--radius-control) + var(--space-lg));   /* 12 + 24 = 36, concentric with the controls */
   --shadow-glass: inset 1px 1px 0 var(--glass-sheen), inset -1px -1px 0 oklch(100% 0 0 / 0.05), inset 0 0 40px oklch(100% 0 0 / 0.035), var(--shadow-e3);
   --shadow-glass-control: inset 0 1px 0 var(--glass-sheen), inset 0 -1px 0 oklch(100% 0 0 / 0.04), var(--shadow-e1);
-  --glow-a: oklch(81% 0.144 79 / 0.30);           /* amber pool */
-  --glow-b: oklch(60% 0.090 225 / 0.50);          /* teal pool */
+  --glow-a: oklch(68.7% 0.210 41 / 0.26);         /* orange pool */
+  --glow-b: oklch(60% 0.015 256 / 0.55);          /* stone pool */
 
   /* Spotlight edge and click ripple: both take the accent. */
-  --spot-ring: oklch(81% 0.144 79 / 0.85);
-  --spot-glow: oklch(81% 0.144 79 / 0.07);
-  --ripple-fill: oklch(95% 0.010 245 / 0.14);
-  --ripple-ring: oklch(81% 0.144 79 / 0.60);
+  --spot-ring: oklch(68.7% 0.210 41 / 0.85);
+  --spot-glow: oklch(68.7% 0.210 41 / 0.07);
+  --ripple-fill: oklch(96% 0.004 260 / 0.14);
+  --ripple-ring: oklch(68.7% 0.210 41 / 0.60);
 
   --tracking-display: -0.02em;
   --control-h: 48px;

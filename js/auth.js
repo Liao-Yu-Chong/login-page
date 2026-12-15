@@ -10,6 +10,9 @@ const EASE_OUT = 'cubic-bezier(0.16, 1, 0.3, 1)';
 
 const app = $('.auth');
 const brand = $('.brand');
+const panel = $('.panel');
+const wide = window.matchMedia('(min-width: 60.0625rem)');
+const EASE_IN_OUT = 'cubic-bezier(0.65, 0, 0.35, 1)';
 const brandCopy = $('[data-swap]', brand);
 const authForm = $('#auth-form');
 const forgotForm = $('#forgot-form');
@@ -56,6 +59,23 @@ async function swapBrand(key) {
   brandCopy.getAnimations?.().forEach((a) => a.cancel());
 }
 
+// Swap the two cards: measure, change the layout, then play each card from where it was (FLIP).
+function swapCards(mutate) {
+  const cards = [brand, panel];
+  const first = cards.map((el) => el.getBoundingClientRect().left);
+  mutate();
+  if (reduced.matches || !wide.matches) return;
+  cards.forEach((el, i) => {
+    const dx = first[i] - el.getBoundingClientRect().left;
+    if (!dx) return;
+    animate(el, [
+      { transform: `translateX(${dx}px)` },
+      { transform: `translateX(${dx / 2}px) scale(0.96)`, offset: 0.5 },
+      { transform: 'none' },
+    ], { duration: 680, easing: EASE_IN_OUT });
+  });
+}
+
 /* ---------- Collapsible rows ---------- */
 
 function setCollapse(el, open) {
@@ -77,7 +97,8 @@ function setCollapse(el, open) {
 function setMode(mode, { focusTab = false, instant = false } = {}) {
   const prev = state.mode;
   state.mode = mode;
-  app.dataset.mode = mode;
+  if (instant || prev === mode) app.dataset.mode = mode;
+  else swapCards(() => { app.dataset.mode = mode; });
 
   tabs.forEach((tab) => {
     const on = tab.dataset.modeTo === mode;
@@ -95,8 +116,6 @@ function setMode(mode, { focusTab = false, instant = false } = {}) {
   setStatus(authForm, '');
 
   if (instant || prev === mode) return;
-  const dir = mode === 'signup' ? 1 : -1;
-  animate(authForm, [{ opacity: 0.4, transform: `translateX(${dir * 16}px)` }, { opacity: 1, transform: 'none' }], { duration: DUR.long });
   swapBrand(mode);
 }
 
@@ -323,9 +342,45 @@ function setLang(lang) {
   localStorage.setItem('auth-lang', lang);
 }
 
-$('#lang-toggle').addEventListener('click', () => {
-  setLang(state.lang === 'en' ? 'zh-Hant' : 'en');
-  animate(document.body, [{ opacity: 0.6 }, { opacity: 1 }], { duration: DUR.short });
+// Language change in three beats: a solid circle grows from the switch until it covers the page,
+// the language swaps underneath it, then the circle folds back into the switch.
+const langBtn = $('#lang-toggle');
+const veil = $('.veil');
+const veilLabel = $('.veil__label', veil);
+let switching = false;
+
+langBtn.addEventListener('click', async () => {
+  if (switching) return;
+  const next = state.lang === 'en' ? 'zh-Hant' : 'en';
+  if (reduced.matches || !veil.animate) { setLang(next); return; }
+
+  switching = true;
+  const r = langBtn.getBoundingClientRect();
+  const x = r.left + r.width / 2;
+  const y = r.top + r.height / 2;
+  const radius = Math.ceil(Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)));
+  const small = `circle(0px at ${x}px ${y}px)`;
+  const full = `circle(${radius}px at ${x}px ${y}px)`;
+
+  veilLabel.textContent = next === 'en' ? 'English' : '中文';
+  veil.classList.add('is-active');
+
+  const cover = veil.animate({ clipPath: [small, full] }, { duration: 560, easing: EASE_IN_OUT, fill: 'forwards' });
+  veilLabel.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 320, delay: 260, easing: EASE_OUT, fill: 'both' });
+  await cover.finished.catch(() => {});
+
+  setLang(next);
+  await wait(220);
+
+  const label = veilLabel.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: 'cubic-bezier(0.7, 0, 0.84, 0)', fill: 'forwards' });
+  const reveal = veil.animate({ clipPath: [full, small] }, { duration: 520, easing: EASE_IN_OUT, fill: 'forwards' });
+  await reveal.finished.catch(() => {});
+
+  veil.getAnimations().forEach((a) => a.cancel());
+  label.cancel();
+  veilLabel.getAnimations().forEach((a) => a.cancel());
+  veil.classList.remove('is-active');
+  switching = false;
 });
 
 /* ---------- Start ---------- */

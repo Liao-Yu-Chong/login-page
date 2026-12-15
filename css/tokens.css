@@ -30,6 +30,8 @@
   --color-accent-2:   oklch(85% 0.130 82);   /* hover step */
   --color-accent-ink: oklch(20.1% 0.022 252);
   --color-focus:      oklch(82% 0.160 79);
+  --color-veil:     var(--color-accent);       /* the language-change circle: a full-screen moment of the 10% */
+  --color-veil-ink: var(--color-accent-ink);
   --color-error:   oklch(72% 0.160 25);
   --color-success: oklch(78% 0.140 155);
   --color-strength-1: var(--color-error);

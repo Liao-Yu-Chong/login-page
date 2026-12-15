@@ -20,6 +20,33 @@ body { min-height: 100dvh; }
   padding: var(--space-sm);
 }
 
+/* Sign up mirrors the shell: the form moves left, the brand side right (wide screens only). */
+@media (min-width: 60.0625rem) {
+  .auth[data-mode="signup"] { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .auth[data-mode="signup"] .panel { order: -1; }
+}
+
+/* Language change: a solid veil grows from the switch in a circle, covers everything, then folds back (js/auth.js). */
+.veil {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: grid;
+  place-items: center;
+  background: var(--color-veil);
+  color: var(--color-veil-ink);
+  clip-path: circle(0px at var(--veil-x, 100%) var(--veil-y, 0%));
+  pointer-events: none;
+}
+.veil.is-active { pointer-events: auto; }
+.veil__label {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--text-display);
+  letter-spacing: var(--tracking-display);
+  line-height: 1;
+}
+
 /* ---------- Brand side (60%: the ground, grained) ---------- */
 
 .brand {
@@ -93,6 +120,8 @@ body { min-height: 100dvh; }
 /* ---------- Form panel (30%: L1, raised and lighter) ---------- */
 
 .panel {
+  position: relative;
+  z-index: var(--z-raised);
   display: grid;
   grid-template-rows: auto 1fr;
   padding: var(--space-lg);
@@ -316,7 +345,11 @@ html:not(.js) .loader, html:not(.js) .btn__done { display: none; }
 /* ---------- Form and fields ---------- */
 
 .form { display: flex; flex-direction: column; }
-.stack, .collapse__inner { padding-bottom: var(--space-2xs); }
+.stack { padding-bottom: var(--space-xs); }
+/* Spacing inside a collapsible row is content, not padding, so a closed row folds to zero. */
+.collapse__inner::before, .collapse__inner::after { content: ""; display: block; }
+.collapse__inner::before { height: var(--space-2xs); }
+.collapse__inner::after { height: var(--space-xs); }
 
 /* Open and close rows by grid track, never by height. */
 .collapse {
@@ -336,24 +369,23 @@ html:not(.js) .loader, html:not(.js) .btn__done { display: none; }
 .field__input {
   width: 100%;
   min-height: var(--control-h);
-  padding: calc(var(--space-md) + var(--space-2xs)) calc(var(--space-md) + var(--space-lg)) var(--space-2xs) calc(var(--space-md) + var(--space-lg));
+  padding: var(--space-sm) calc(var(--space-md) + var(--space-lg));
   border: 1px solid var(--color-rule);
   border-radius: var(--radius-control);
   background: var(--color-paper-3);
   color: var(--color-ink);
   font-size: var(--text-md);
-  line-height: 1.5;
+  line-height: 1.375;
   box-shadow: inset 0 1px 0 var(--color-edge);
   outline: 2px solid transparent;
   outline-offset: 1px;
   transition: border-color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
 }
 .field__input:hover { border-color: var(--color-muted); }
-.field__input:focus-visible { outline-color: var(--color-focus); background: var(--color-paper-4); }
-.field__input:focus { background: var(--color-paper-4); }
+.field__input:focus-visible { outline-color: var(--color-focus); border-color: var(--color-accent); }
 .field__input[aria-invalid="true"] { border-color: var(--color-error); }
 .field__input:disabled { opacity: 0.55; cursor: not-allowed; }
-.field__input:-webkit-autofill { -webkit-text-fill-color: var(--color-ink); box-shadow: inset 0 0 0 40px var(--color-paper-4); }
+.field__input:-webkit-autofill { -webkit-text-fill-color: var(--color-ink); box-shadow: inset 0 0 0 40px var(--color-paper-3); }
 
 .field__icon {
   position: absolute;
@@ -366,23 +398,38 @@ html:not(.js) .loader, html:not(.js) .btn__done { display: none; }
 }
 .field:focus-within .field__icon { color: var(--color-ink); }
 
-/* Floating label: rests in the field, rises on focus or once filled. Transform only. */
+/* Float label: rests inside the empty field like a placeholder; on focus or once filled it
+   leaves the field and sits on its top border, in a notch cut from the panel and the field.
+   Transform and opacity only. */
 .field__label {
   position: absolute;
   top: 50%;
-  left: calc(var(--space-md) + var(--space-lg));
+  left: calc(var(--space-md) + var(--space-lg) - var(--space-2xs));
+  padding: 0 var(--space-2xs);
   color: var(--color-muted);
   font-size: var(--text-md);
   line-height: 1;
   transform: translateY(-50%);
   transform-origin: left center;
   pointer-events: none;
+  z-index: 1;
   transition: transform var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out);
+}
+.field__label::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(to bottom, var(--color-paper-2) 50%, var(--color-paper-3) 50%);
+  opacity: 0;
+  transition: opacity var(--dur-micro) var(--ease-out);
 }
 .field__input:focus + .field__label,
 .field__input:not(:placeholder-shown) + .field__label {
-  transform: translateY(calc(-50% - 11px)) scale(0.75);
+  transform: translate(calc(var(--space-xs) - (var(--space-md) + var(--space-lg) - var(--space-2xs))), calc(-50% - var(--control-h) / 2)) scale(0.8);
 }
+.field__input:focus + .field__label::before,
+.field__input:not(:placeholder-shown) + .field__label::before { opacity: 1; }
 .field__input:focus + .field__label { color: var(--color-accent); }
 .field__input[aria-invalid="true"] + .field__label { color: var(--color-error); }
 

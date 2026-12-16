@@ -14,7 +14,7 @@
 npx --yes serve -l 5173 .
 ```
 
-然後打開 http://localhost:5173 。
+打開 [登入頁](http://localhost:5173/)。若要在相同版面下比較調整前的玻璃材質，可開啟 [原版](http://localhost:5173/?classic)。
 
 ## 檔案
 
@@ -25,7 +25,9 @@ css/
   base.css              共用基礎：重設、焦點樣式、減少動態效果
   auth.css              版面、液體分隔、液態玻璃表單、光暈邊框、點擊漣漪
 js/
-  auth.js               液體淹過與退開的切換、驗證、送出、語言遮罩、光暈與漣漪
+  auth.js               區塊交換、驗證、送出、語言遮罩、光暈、漣漪與按鈕的方向填色及回彈
+  glass.js              依原有的橘色與灰色光源模擬表單邊緣折射和反光，無 WebGL 2 時使用 CSS
+  cursor-trail.js       28 點漸細拖尾、懸停放大及按壓回彈。輸入欄、觸控與減少動態效果時使用原生游標
   i18n.js               繁中與英文文案
   icons.js              PulsoIcon 圖示
 vendor/

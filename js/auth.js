@@ -23,10 +23,18 @@ const pwToggle = $('#pw-toggle');
 const meter = $('.meter');
 const meterText = $('#strength');
 
+function preferredLanguage() {
+  try {
+    const saved = localStorage.getItem('auth-lang');
+    if (saved === 'zh-Hant' || saved === 'en') return saved;
+  } catch { /* Browsing without storage is fine. */ }
+  return navigator.language?.toLowerCase().startsWith('zh') ? 'zh-Hant' : 'en';
+}
+
 const state = {
   mode: 'login',
   view: 'auth',
-  lang: localStorage.getItem('auth-lang') || (navigator.language?.toLowerCase().startsWith('zh') ? 'zh-Hant' : 'en'),
+  lang: preferredLanguage(),
 };
 let t = translator(state.lang);
 
@@ -74,18 +82,23 @@ const liquid = $('.liquid');
 const dropsLayer = $('.drops');
 /* ---------- Liquid glass: refraction, spotlight edges, click ripple ---------- */
 
-// Chromium bends the backdrop through an SVG filter; elsewhere the glass keeps its plain blur.
-if (navigator.userAgentData?.brands?.some((b) => b.brand === 'Chromium')) document.documentElement.classList.add('refract');
+const glassCard = $('.panel__body');
+if (new URLSearchParams(location.search).has('classic')) {
+  if (navigator.userAgentData?.brands?.some((b) => b.brand === 'Chromium')) document.documentElement.classList.add('refract');
+} else {
+  glassCard.classList.add('lens');
+  import('./glass.js').then(({ mountGlass }) => mountGlass(glassCard, app))
+    .catch((error) => console.warn('Using CSS glass', error));
+}
 
 const spots = () => document.querySelectorAll('.spot');
 let spotFrame = 0;
 let pointer = null;
-document.addEventListener('pointermove', (e) => {
-  if (e.pointerType !== 'mouse') return;
-  pointer = e;
-  if (spotFrame) return;
+function updateSpotlight() {
+  if (!pointer || spotFrame || reduced.matches) return;
   spotFrame = requestAnimationFrame(() => {
     spotFrame = 0;
+    if (!pointer) return;
     app.classList.add('is-lit');
     for (const el of spots()) {
       const r = el.getBoundingClientRect();
@@ -93,10 +106,20 @@ document.addEventListener('pointermove', (e) => {
       el.style.setProperty('--y', `${pointer.clientY - r.top}px`);
     }
   });
+}
+document.addEventListener('pointermove', (e) => {
+  if (e.pointerType !== 'mouse') return;
+  pointer = e;
+  updateSpotlight();
 });
-document.documentElement.addEventListener('pointerleave', () => app.classList.remove('is-lit'));
+document.documentElement.addEventListener('pointerleave', () => {
+  pointer = null;
+  app.classList.remove('is-lit');
+});
+// The card moves under a stationary pointer when the two sides switch places.
+new ResizeObserver(updateSpotlight).observe(glassCard);
+window.addEventListener('scroll', updateSpotlight);
 
-const glassCard = $('.panel__body');
 const ripples = $('.ripples');
 glassCard.addEventListener('pointerdown', (e) => {
   if (reduced.matches || e.button > 0) return;
@@ -176,7 +199,7 @@ function frame(now) {
   const paused = app.classList.contains('is-paused');
   if (!paused || tween) clock += dt * (tween ? 2.6 : 1);   // the edge sloshes faster while it moves
   if (tween) {
-    const p = Math.min(1, (now - tween.start) / tween.duration);
+    const p = !wide.matches || reduced.matches ? 1 : Math.min(1, (now - tween.start) / tween.duration);
     const k = tween.ease(p);
     for (const side of ['left', 'right']) {
       lq[side].base = lerp(tween.from[side].base, tween.to[side].base, k);
@@ -197,6 +220,11 @@ function startLoop() {
 }
 
 function moveLiquid(to, duration, ease) {
+  if (!wide.matches || reduced.matches) {
+    Object.assign(lq, to);
+    drawLiquid();
+    return Promise.resolve();
+  }
   return new Promise((resolve) => {
     tween = {
       from: { left: { ...lq.left }, right: { ...lq.right } },
@@ -229,13 +257,15 @@ function splash(side, dir, count = 12) {
   }
 }
 
-new ResizeObserver(() => {
-  if (tween) return;
-  Object.assign(lq.left, restEdges(state.mode).left);
-  Object.assign(lq.right, restEdges(state.mode).right);
+function resetEdges() {
+  // Expanding the sign-up rows can resize the page while the liquid still covers it.
+  if (modeSwitching) return;
+  Object.assign(lq, restEdges(state.mode));
   startLoop();
-}).observe(app);
-wide.addEventListener?.('change', () => startLoop());
+}
+new ResizeObserver(resetEdges).observe(app);
+wide.addEventListener('change', resetEdges);
+reduced.addEventListener('change', resetEdges);
 
 /* ---------- Collapsible rows ---------- */
 
@@ -257,6 +287,7 @@ function setCollapse(el, open) {
 
 function applyMode(mode, focusTab) {
   app.dataset.mode = mode;
+  updateSpotlight();
   tabs.forEach((tab) => {
     const on = tab.dataset.modeTo === mode;
     tab.setAttribute('aria-selected', String(on));
@@ -325,6 +356,8 @@ async function setMode(mode, { focusTab = false, instant = false } = {}) {
   ins.forEach((a) => a.cancel());
 
   modeSwitching = false;
+  resetEdges();
+  updateSpotlight();
   if (focusTab) tabs.find((tab) => tab.dataset.modeTo === mode)?.focus();
 }
 
@@ -518,10 +551,49 @@ async function submit(form, okKey) {
 
 authForm.addEventListener('submit', (e) => { e.preventDefault(); submit(authForm, `status.sent.${state.mode}`); });
 forgotForm.addEventListener('submit', (e) => { e.preventDefault(); submit(forgotForm, 'status.sent.forgot'); });
+$$('button[type="submit"]', app).forEach((btn) => { btn.disabled = false; });
 
-$$('[data-provider]').forEach((btn) => btn.addEventListener('click', () => {
-  setStatus(authForm, 'social.pending', '', { provider: btn.dataset.provider });
-}));
+// Keep the circle's origin separate from the spotlight, which follows every move.
+$$('.btn--sweep').forEach((btn) => {
+  const fill = $('.btn__fill', btn);
+  const name = $('.btn__label', btn);
+  function positionFill(event) {
+    if (event.pointerType !== 'mouse') return;
+    const { left, top, width, height } = btn.getBoundingClientRect();
+    const text = name.getBoundingClientRect();
+    const x = Math.max(0, Math.min(event.clientX - left, width));
+    const y = Math.max(0, Math.min(event.clientY - top, height));
+    const radius = Math.hypot(Math.max(x, width - x), Math.max(y, height - y));
+    fill.style.setProperty('--x', `${x}px`);
+    fill.style.setProperty('--y', `${y}px`);
+    fill.style.setProperty('--diameter', `${radius * 2}px`);
+    // The same circle expressed in the label's local coordinates.
+    name.style.setProperty('--x', `${left + x - text.left}px`);
+    name.style.setProperty('--y', `${top + y - text.top}px`);
+    name.style.setProperty('--radius', `${radius}px`);
+    btn.classList.toggle('is-filled', event.type === 'pointerenter');
+  }
+  btn.addEventListener('pointerenter', positionFill);
+  btn.addEventListener('pointerleave', positionFill);
+  btn.addEventListener('click', rebound);
+});
+
+// Keep the hit area still while held. A brief release animation also registers
+// quick taps and keyboard clicks, without delaying validation or submission.
+function rebound(event) {
+  animate(event.currentTarget, [
+    { scale: '1', translate: '0 0' },
+    { scale: '.97 .92', translate: '0 3px', offset: .23 },
+    { scale: '1.005 1.025', translate: '0 -1px', offset: .72 },
+    { scale: '1', translate: '0 0' },
+  ], { duration: 310, easing: 'ease-out' });
+}
+
+$$('[data-provider]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    setStatus(authForm, 'social.pending', '', { provider: btn.dataset.provider });
+  });
+});
 
 /* ---------- Background motion: a visible pause ---------- */
 
@@ -549,7 +621,7 @@ function setLang(lang) {
   applyStatic(document, t);
   // Live statuses carry their own key and values.
   $$('.status').forEach((el) => { if (el.dataset.key) el.textContent = t(el.dataset.key, JSON.parse(el.dataset.vars || '{}')); });
-  localStorage.setItem('auth-lang', lang);
+  try { localStorage.setItem('auth-lang', lang); } catch { /* Session-only language. */ }
 }
 
 // Language change in three beats: a solid circle grows from the switch until it covers the page,

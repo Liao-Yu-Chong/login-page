@@ -12,6 +12,7 @@
   <script src="vendor/motion/motion.js" defer></script>
   <script type="importmap">{ "imports": { "motion": "./vendor/motion-shim.js" } }</script>
   <script type="module" src="js/auth.js"></script>
+  <script type="module" src="js/cursor-trail.js"></script>
 </head>
 <body>
   <main class="auth" data-mode="login">
@@ -60,20 +61,23 @@
           </div>
 
           <div class="social" data-reveal style="--i:1">
-            <button class="btn btn--quiet spot" type="button" data-provider="Google" data-i18n-attr="aria-label:social.google" aria-label="使用 Google 繼續">
-              <span class="ico" data-icon="brand-google" aria-hidden="true"></span><span>Google</span>
+            <button class="btn btn--sweep spot" type="button" data-provider="Google" data-i18n-attr="aria-label:social.google" aria-label="使用 Google 繼續">
+              <span class="btn__fill" aria-hidden="true"></span>
+              <span class="ico" data-icon="brand-google" aria-hidden="true"></span><span class="btn__label">Google</span>
             </button>
-            <button class="btn btn--quiet spot" type="button" data-provider="Apple" data-i18n-attr="aria-label:social.apple" aria-label="使用 Apple 繼續">
-              <span class="ico" data-icon="brand-apple" aria-hidden="true"></span><span>Apple</span>
+            <button class="btn btn--sweep spot" type="button" data-provider="Apple" data-i18n-attr="aria-label:social.apple" aria-label="使用 Apple 繼續">
+              <span class="btn__fill" aria-hidden="true"></span>
+              <span class="ico" data-icon="brand-apple" aria-hidden="true"></span><span class="btn__label">Apple</span>
             </button>
-            <button class="btn btn--quiet spot" type="button" data-provider="GitHub" data-i18n-attr="aria-label:social.github" aria-label="使用 GitHub 繼續">
-              <span class="ico" data-icon="brand-github" aria-hidden="true"></span><span>GitHub</span>
+            <button class="btn btn--sweep spot" type="button" data-provider="GitHub" data-i18n-attr="aria-label:social.github" aria-label="使用 GitHub 繼續">
+              <span class="btn__fill" aria-hidden="true"></span>
+              <span class="ico" data-icon="brand-github" aria-hidden="true"></span><span class="btn__label">GitHub</span>
             </button>
           </div>
 
           <p class="divider" data-reveal style="--i:2"><span data-i18n="divider">或使用電子郵件</span></p>
 
-          <form class="form" id="auth-form" data-endpoint="" novalidate aria-labelledby="tab-login">
+          <form class="form" id="auth-form" method="post" data-endpoint="" novalidate aria-labelledby="tab-login">
             <div class="collapse" data-only="signup" inert aria-hidden="true">
               <div class="collapse__inner">
                 <div class="field spot">
@@ -146,7 +150,8 @@
               </div>
             </div>
 
-            <button class="btn btn--primary" type="submit" data-reveal style="--i:5">
+            <button class="btn btn--primary btn--sweep" type="submit" disabled data-reveal style="--i:5">
+              <span class="btn__fill" aria-hidden="true"></span>
               <span class="btn__label" data-i18n="submit.login">登入</span>
               <span class="loader keep-motion" aria-hidden="true"></span>
               <svg class="btn__done" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
@@ -161,7 +166,7 @@
             <span data-i18n="forgot.back">返回登入</span>
           </button>
           <h2 class="panel__title" id="forgot-title" data-i18n="forgot.title">重設密碼</h2>
-          <form class="form" id="forgot-form" data-endpoint="" novalidate aria-labelledby="forgot-title">
+          <form class="form" id="forgot-form" method="post" data-endpoint="" novalidate aria-labelledby="forgot-title">
             <div class="stack">
               <div class="field spot">
                 <span class="field__icon ico" data-icon="mail" aria-hidden="true"></span>
@@ -170,7 +175,8 @@
               </div>
               <p class="field__help" id="forgot-email-help" aria-live="polite"></p>
             </div>
-            <button class="btn btn--primary" type="submit">
+            <button class="btn btn--primary btn--sweep" type="submit" disabled>
+              <span class="btn__fill" aria-hidden="true"></span>
               <span class="btn__label" data-i18n="submit.forgot">寄送重設連結</span>
               <span class="loader keep-motion" aria-hidden="true"></span>
               <svg class="btn__done" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
@@ -193,5 +199,6 @@
 
   <!-- Language change: a solid circle spreads from the switch, covers the page, then folds back. -->
   <div class="veil" aria-hidden="true"><span class="veil__label"></span></div>
+  <canvas class="cursor-trail" width="0" height="0" aria-hidden="true"></canvas>
 </body>
 </html>

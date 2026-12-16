@@ -90,6 +90,19 @@ html:not(.js) .liquid-wrap { z-index: 0; }
   line-height: 1;
 }
 
+/* Let clicks and text selection reach the controls underneath the trail. */
+.cursor-trail {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: calc(var(--z-tooltip) + 1);
+  pointer-events: none;
+}
+html:not(.has-trail) .cursor-trail { display: none; }
+html.has-trail, html.has-trail * { cursor: none !important; }
+.field__input { cursor: text; }
+
 /* ---------- Brand side (60%: the ground, grained) ---------- */
 
 .brand {
@@ -209,9 +222,29 @@ html:not(.js) .panel { background: var(--color-paper-2); color: var(--color-ink)
 }
 .refract .glass { backdrop-filter: url(#glass-refract) blur(10px) saturate(1.6); }
 
+/* Only the card's material changes. Keep .spot and .ripples above the optics. */
+.glass.lens {
+  -webkit-backdrop-filter: blur(4px) saturate(1.4);
+  backdrop-filter: blur(4px) saturate(1.4);
+  background: linear-gradient(145deg, #ffffff1c, #ffffff04 32%, #0002 70%, #ffffff16), var(--glass-fill);
+  box-shadow: inset 1px 1px 1px #ffffff99, inset -1px -1px 1px #ffffff70,
+              inset 0 0 6px #ffffff42, inset 0 0 18px #ffffff0a, var(--shadow-e3);
+}
+.glass.lens:has(.glass__optics) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.glass__optics {
+  position: absolute;
+  z-index: -1;
+  inset: -1px;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
 /* Controls on the glass: thinner glass of their own, concentric with the card. */
-.panel .btn--quiet { background: var(--glass-fill-2); border-color: var(--glass-rim); box-shadow: var(--shadow-glass-control); }
-.panel .btn--quiet:hover { background: var(--glass-fill-3); }
 .panel .seg { background: var(--glass-well); box-shadow: var(--shadow-inset), inset 0 -1px 0 var(--glass-rim); }
 .panel .seg__thumb { background: var(--glass-fill-3); box-shadow: var(--shadow-glass-control); }
 .panel .field__input { background: var(--glass-fill-2); border-color: var(--glass-rim); box-shadow: var(--shadow-glass-control); }
@@ -308,16 +341,8 @@ html:not(.js) .panel { background: var(--color-paper-2); color: var(--color-ink)
   transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out);
 }
 .btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
-.btn:active { transform: translateY(1px); }
+.btn:not(.btn--sweep):active { transform: translateY(1px); }
 .btn:disabled, .btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; transform: none; }
-
-/* L2 quiet buttons: lighter than the panel they sit on. */
-.btn--quiet {
-  background: var(--color-paper-3);
-  color: var(--color-ink);
-  box-shadow: inset 0 1px 0 var(--color-edge), var(--shadow-e1);
-}
-.btn--quiet:hover { background: var(--color-paper-4); }
 
 .btn--text {
   min-height: 40px;
@@ -337,8 +362,29 @@ html:not(.js) .panel { background: var(--color-paper-2); color: var(--color-ink)
   box-shadow: inset 0 1px 0 var(--color-edge), var(--shadow-e1);
   overflow: hidden;
 }
-.btn--primary:hover { background: var(--color-accent-2); }
 .btn--primary[aria-busy="true"] { cursor: progress; }
+
+/* The social buttons also use this layer for the spotlight. Animate the
+   shadow independently so the glow follows the pointer between presses. */
+.btn--sweep::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  transition: opacity var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+}
+.btn--sweep:active:not(:disabled)::after {
+  opacity: 1;
+  box-shadow: inset 0 4px 8px var(--glass-shade), inset 0 3px 3px var(--glass-shade),
+              inset 0 -1px 0 var(--glass-sheen);
+  transition-duration: 55ms;
+}
+.btn--sweep .ico { transition: transform var(--dur-short) var(--ease-out); }
+.btn--sweep:active:not(:disabled) :is(.btn__label, .ico) {
+  transform: translateY(2px) scale(.94);
+  transition-duration: 75ms, 75ms, var(--fill-duration);
+}
 
 .btn__label { transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out); }
 .btn[aria-busy="true"] .btn__label,
@@ -461,10 +507,75 @@ html:not(.js) .loader, html:not(.js) .btn__done { display: none; }
 .seg__tab:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 0; }
 .seg__tab:disabled { opacity: 0.55; cursor: not-allowed; }
 
-/* ---------- Social row ---------- */
+/* ---------- Directional fill: orange on social buttons, carbon on form submits ---------- */
 
 .social { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-xs); }
-.social .btn { padding: 0 var(--space-sm); }
+.social .btn {
+  padding: 0 var(--space-xs);
+  border-radius: var(--radius-pill);
+  border-color: var(--glass-sheen);
+  background: var(--glass-fill);
+}
+.social .btn::before { inset: 0; }
+.social .btn__label { line-height: 1.4; }
+.btn--sweep {
+  --fill-duration: 550ms;
+  --fill-color: var(--color-accent);
+  --fill-ink: var(--color-accent-ink);
+  --rest-ink: var(--color-ink);
+  isolation: isolate;
+  overflow: hidden;
+  color: var(--rest-ink);
+  transition: color var(--fill-duration) var(--ease-in-out),
+              border-color var(--fill-duration) ease-in-out,
+              transform var(--dur-micro) var(--ease-out);
+}
+.btn--primary.btn--sweep {
+  --fill-color: var(--color-accent-ink);
+  --fill-ink: var(--color-accent);
+  --rest-ink: var(--color-accent-ink);
+}
+.btn__fill, .btn--sweep .btn__label { --x: 50%; --y: 50%; }
+.btn__fill {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  left: calc(var(--x) - var(--rule-hair));
+  top: calc(var(--y) - var(--rule-hair));
+  width: var(--diameter, 0px);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: var(--fill-color);
+  transform: scale(0);
+  transition: transform var(--fill-duration) ease-in-out;
+}
+.btn--sweep.is-filled {
+  border-color: var(--color-accent);
+  color: var(--fill-ink);
+}
+.btn--sweep.is-filled .btn__fill { transform: scale(1); }
+
+/* Match the text's contrast boundary to the moving circle without duplicating labels. */
+@property --ink-coverage {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@media (forced-colors: none) {
+  .btn--sweep .btn__label {
+    --ink-coverage: 0;
+    --stop: calc(var(--radius, 0px) * var(--ink-coverage));
+    background: radial-gradient(circle at var(--x) var(--y),
+      var(--fill-ink) var(--stop), var(--rest-ink) var(--stop));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out),
+                --ink-coverage var(--fill-duration) ease-in-out;
+  }
+  .btn--sweep.is-filled .btn__label { --ink-coverage: 1; }
+}
 
 .divider {
   display: flex;
@@ -727,13 +838,18 @@ html:not(.js) .loader, html:not(.js) .btn__done { display: none; }
   .panel__body { padding-block: var(--space-md) var(--space-lg); }
 }
 
-@media (max-width: 22rem) {
-  .social .btn span:not(.ico) { display: none; }
+@media (max-width: 27rem) {
+  .social .btn { padding: 0 var(--space-2xs); gap: var(--space-2xs); font-size: var(--text-sm); }
+  .social .ico { width: 18px; height: 18px; }
+}
+@media (max-width: 23rem) {
+  .social .btn__label { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .brand__grain, .panel__glow span { animation: none; }
-  .spot::before, .spot::after { display: none; }
+  .spot::before { display: none; }
+  .spot::after { background: none; }
   .js .panel, .js .brand__copy, .js [data-reveal] { animation: none; }
   .loader::before { animation-duration: 1800ms; }
   .btn, .seg__thumb, .collapse, .field__label, .meter__bar::before { transition-duration: 0.01ms; }

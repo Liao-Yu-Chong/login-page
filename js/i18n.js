@@ -3,7 +3,6 @@ export const STRINGS = {
   'zh-Hant': {
     'doc.title': '登入或建立帳號',
     'doc.desc': '用電子郵件、Google、Apple 或 GitHub 登入，或花一分鐘建立新帳號。',
-    'wordmark': '產品名稱',
     'brand.login.title': '歡迎回來',
     'brand.login.lede': '登入後，從你上次停下的地方繼續。',
     'brand.signup.title': '建立你的帳號',
@@ -59,7 +58,6 @@ export const STRINGS = {
   en: {
     'doc.title': 'Sign in or create an account',
     'doc.desc': 'Sign in with email, Google, Apple or GitHub, or create an account in a minute.',
-    'wordmark': 'Product name',
     'brand.login.title': 'Welcome back',
     'brand.login.lede': 'Sign in and pick up where you left off.',
     'brand.signup.title': 'Create your account',

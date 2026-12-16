@@ -2,7 +2,6 @@
  * paper: oklch(23.1% 0.006 271) · stone: oklch(48.7% 0.015 256) · accent: oklch(68.7% 0.210 41) · display: Clash Grotesk · body: Satoshi
  * nav: none, a language switch in the panel corner · signature: one card whose brand side is a liquid that floods over the form and recedes to the other side, with the form as a sheet of liquid glass whose edges catch the pointer's light · states: default, hover, focus, active, disabled, loading, error, success
  * axes: dark/grotesk-sans/neutral · posture: restrained · contrast: pass · rules: concentric radius, 4-point spacing, three-layer depth, surface elevation, 60:30:10 · v2.0.0 */
-/* Hallmark · pre-emit critique: P3 H4 E4 S3 R4 V4 · weakest: S, no product name or facts were given; the wordmark is a marked slot and the copy stays plain until the owner supplies the product's own nouns */
 /* Hallmark · waive 29: the owner asked for the form as liquid glass; it is the one glass surface and sits over its own pools of light, not over content
  * waive F24: the glass card's hairline is its lit rim, the light-catching edge that makes glass read as glass */
 @import url("./tokens.css");
@@ -135,20 +134,18 @@ html.has-trail, html.has-trail * { cursor: none !important; }
 .brand__top { display: flex; align-items: center; min-height: var(--control-h); }
 
 .wordmark {
+  display: flex;
+  align-items: center;
+  gap: 13px;
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: var(--text-lg);
+  font-size: 24px;
+  line-height: 1.1;
+  letter-spacing: var(--tracking-display);
   color: var(--color-ink);
 }
 
-.fill {
-  padding: 0 var(--space-2xs);
-  border: 1px dashed var(--color-ink-2);
-  border-radius: var(--radius-field-btn);
-  color: var(--color-ink-2);
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-}
+.wordmark .yc01 { width: 54px; height: auto; flex: none; }
 
 .brand__copy { align-self: end; display: grid; gap: var(--space-md); }
 
@@ -233,6 +230,9 @@ html:not(.js) .panel { background: var(--color-paper-2); color: var(--color-ink)
 .glass.lens:has(.glass__optics) {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
+}
+@media (prefers-color-scheme: light) {
+  .glass.lens { background: var(--glass-fill); box-shadow: var(--shadow-e3); }
 }
 .glass__optics {
   position: absolute;
@@ -453,7 +453,7 @@ html:not(.js) .loader, html:not(.js) .btn__done { display: none; }
   padding: 0;
   border: 0;
   background: none;
-  color: var(--color-accent);
+  color: var(--color-accent-text);
   font: 400 var(--text-sm)/1.4 var(--font-body);
   text-decoration: underline;
   text-decoration-color: transparent;
@@ -676,7 +676,7 @@ html:not(.js) .loader, html:not(.js) .btn__done { display: none; }
 }
 .field__input:focus + .field__label::before,
 .field__input:not(:placeholder-shown) + .field__label::before { opacity: 1; }
-.field__input:focus + .field__label { color: var(--color-accent); }
+.field__input:focus + .field__label { color: var(--color-accent-text); }
 .field__input[aria-invalid="true"] + .field__label { color: var(--color-error); }
 
 /* The eye toggle sits inside the field: its radius is the field's minus the inset. */
@@ -836,6 +836,11 @@ html:not(.js) .loader, html:not(.js) .btn__done { display: none; }
   .brand { padding-top: var(--space-md); }
   .panel { padding: var(--space-md); }
   .panel__body { padding-block: var(--space-md) var(--space-lg); }
+}
+
+@media (max-width: 40rem) {
+  .wordmark { font-size: 19px; gap: 10px; }
+  .wordmark .yc01 { width: 40px; }
 }
 
 @media (max-width: 27rem) {

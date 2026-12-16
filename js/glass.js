@@ -1,4 +1,4 @@
-// The backdrop consists of two CSS lights on carbon. Sample their current
+// The backdrop consists of two CSS lights on the panel. Sample their current
 // positions and colors analytically so refraction stays inside the form.
 const vertex = `#version 300 es
 out vec2 uv;
@@ -76,18 +76,21 @@ function createLens(gl, card) {
   // Let the browser convert the existing OKLCH tokens to sRGB.
   const pixel = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
   const style = getComputedStyle(card);
-  for (const [name, token] of Object.entries({
-    carbon: '--color-paper-2', amber: '--glow-a', stone: '--glow-b', tint: '--glass-fill',
-  })) {
-    pixel.clearRect(0, 0, 1, 1);
-    pixel.fillStyle = style.getPropertyValue(token).trim();
-    pixel.fillRect(0, 0, 1, 1);
-    gl.uniform4fv(uniform(name), Array.from(pixel.getImageData(0, 0, 1, 1).data, channel => channel / 255));
+  function updateColors() {
+    for (const [name, token] of Object.entries({
+      carbon: '--color-paper-2', amber: '--glow-a', stone: '--glow-b', tint: '--glass-fill',
+    })) {
+      pixel.clearRect(0, 0, 1, 1);
+      pixel.fillStyle = style.getPropertyValue(token).trim();
+      pixel.fillRect(0, 0, 1, 1);
+      gl.uniform4fv(uniform(name), Array.from(pixel.getImageData(0, 0, 1, 1).data, channel => channel / 255));
+    }
   }
+  updateColors();
   const size = uniform('size'), radius = uniform('radius'), pointer = uniform('pointer');
   const positions = [uniform('lampA'), uniform('lampB')];
   const lights = card.parentElement.querySelectorAll('.panel__glow span');
-  return (lit) => {
+  function render(lit) {
     const rect = card.getBoundingClientRect();
     const scale = Math.min(devicePixelRatio, 2);
     const w = Math.round(rect.width * scale), h = Math.round(rect.height * scale);
@@ -107,7 +110,8 @@ function createLens(gl, card) {
     const y = parseFloat(card.style.getPropertyValue('--y'));
     gl.uniform2f(pointer, lit ? x : rect.width / 2, lit ? y : rect.height / 2);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-  };
+  }
+  return { render, updateColors };
 }
 
 export function mountGlass(card, app) {
@@ -118,11 +122,11 @@ export function mountGlass(card, app) {
   if (!gl) return;
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let render, frame, last = 0;
+  let lens, frame, last = 0;
   function draw(now, force = false) {
-    if (!render || document.hidden) return;
+    if (!lens || document.hidden) return;
     if (force || now - last >= 32) {
-      render(!reduced.matches && app.classList.contains('is-lit'));
+      lens.render(!reduced.matches && app.classList.contains('is-lit'));
       last = now;
     }
     if (!reduced.matches && !app.classList.contains('is-paused')) frame = requestAnimationFrame(draw);
@@ -132,13 +136,13 @@ export function mountGlass(card, app) {
     draw(performance.now(), true);
   }
   function init() {
-    render = createLens(gl, card);
+    lens = createLens(gl, card);
     card.prepend(canvas);
     refresh();
   }
   canvas.addEventListener('webglcontextlost', e => {
     e.preventDefault();
-    render = null;
+    lens = null;
     canvas.remove();
   });
   canvas.addEventListener('webglcontextrestored', init);
@@ -149,4 +153,8 @@ export function mountGlass(card, app) {
   app.querySelector('#grain-toggle').addEventListener('click', refresh);
   document.addEventListener('visibilitychange', refresh);
   reduced.addEventListener('change', refresh);
+  matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
+    lens?.updateColors();
+    refresh();
+  });
 }

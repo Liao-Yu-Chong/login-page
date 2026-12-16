@@ -2,6 +2,8 @@
 
 登入、註冊、忘記密碼的動畫頁面，純 HTML、CSS、JS，不需要建置。
 
+Yu-Chong 標誌和頁面會跟隨系統的深淺色設定自動切換。
+
 線上預覽：https://liao-yu-chong.github.io/login-page/
 
 推送到 `main` 後，GitHub Actions 會自動部署（`.github/workflows/pages.yml`）。
@@ -21,6 +23,7 @@ npx --yes serve -l 5173 .
 ```
 index.html              頁面結構，與玻璃折射用的 SVG 濾鏡
 css/
+  favicon.svg           Yu-Chong 網站圖示
   tokens.css            所有顏色、字體、間距、圓角、陰影、玻璃與光暈（60:30:10 配色寫在這裡）
   base.css              共用基礎：重設、焦點樣式、減少動態效果
   auth.css              版面、液體分隔、液態玻璃表單、光暈邊框、點擊漣漪
@@ -45,5 +48,4 @@ vendor/
 
 - 兩個表單的 `data-endpoint` 是空的：填上 API 網址後就會真的送出，在那之前只跑動畫，並顯示「沒有送出任何資料」。
 - Google、Apple、GitHub 按鈕還沒接 OAuth。
-- 產品名稱是虛線框的佔位文字（`data-fill="wordmark"`），文案也還沒有產品自己的說法。
 - 服務條款與隱私權政策需要網址。

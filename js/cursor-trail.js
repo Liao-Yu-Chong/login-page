@@ -5,7 +5,6 @@ const root = document.documentElement;
 const nativeCursor = matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)');
 const theme = getComputedStyle(root);
 const accent = theme.getPropertyValue('--color-accent').trim();
-const ink = theme.getPropertyValue('--color-ink').trim();
 const shade = theme.getPropertyValue('--color-accent-ink').trim();
 const points = [];
 const limit = 28;
@@ -26,7 +25,7 @@ function resize() {
   ctx.setTransform(scale, 0, 0, scale, 0, 0);
   ctx.lineCap = 'round';
   ctx.strokeStyle = accent;
-  ctx.fillStyle = ink;
+  ctx.fillStyle = theme.getPropertyValue('--color-ink').trim();
 }
 
 // Damped spring. Keep a short compression even if down and up share one frame.
@@ -127,6 +126,10 @@ if (ctx) {
   document.addEventListener('visibilitychange', reset);
   window.addEventListener('blur', reset);
   nativeCursor.addEventListener('change', reset);
+  matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
+    resize();
+    if (points.length && !frame) frame = requestAnimationFrame(draw);
+  });
   window.addEventListener('resize', () => {
     scale = undefined;
     if (!points.length) return;

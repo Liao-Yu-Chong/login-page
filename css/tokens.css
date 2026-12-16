@@ -1,5 +1,6 @@
 /* Tokens: every colour, face, radius, shadow and space on the page comes from here. */
 :root {
+  color-scheme: dark;
   /* 4-point spacing: every step is a multiple of 4px (3xs kept at 4px so the scale never leaves the grid). */
   --space-3xs: 4px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
 
@@ -27,6 +28,7 @@
   --color-rule:    oklch(40% 0.010 262);
   --color-edge:    oklch(100% 0 0 / 0.06);   /* top-edge highlight on raised surfaces */
   --color-accent:     oklch(68.7% 0.210 41);   /* #FF5F00 */
+  --color-accent-text: var(--color-accent);
   --color-accent-2:   oklch(73% 0.190 46);     /* hover step */
   --color-accent-ink: oklch(23.1% 0.006 271);  /* carbon on orange, 5.5:1 */
   --color-focus:      oklch(74% 0.190 46);
@@ -93,4 +95,46 @@
 
   --tracking-display: -0.02em;
   --control-h: 48px;
+}
+
+/* Keep the orange surfaces but use darker foregrounds over the light glass. */
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --color-paper: #e7e9ec;
+    --color-paper-2: #f6f7f9;
+    --color-paper-3: #f8f9fb;
+    --color-paper-4: #fff;
+    --color-ink: #181d24;
+    --color-ink-2: #303943;
+    --color-muted: #4f5863;
+    --color-rule: #b8c0ca;
+    --color-edge: #ffffffb8;
+    --color-accent-text: #a84000;
+    --color-accent-2: #803100;
+    --color-focus: #ac4100;
+    --color-error: #ac1834;
+    --color-success: #146944;
+    --color-strength-3: #a66a00;
+
+    --grain-a: #d0d7dd;
+    --grain-b: #b8c3cf;
+    --grain-c: #e3e8ee;
+    --color-drop: #c0cbd6;
+    --shadow-liquid: drop-shadow(0 6px 20px #23344820);
+    --shadow-e3: 0 18px 42px #2334481f;
+    --shadow-e2: 0 12px 42px #23344822;
+    --shadow-inset: inset 0 1px 3px #2029321a;
+    --shadow-e1: 0 1px 3px #20293215;
+
+    --glass-fill: #ffffff65;
+    --glass-fill-2: #ffffff91;
+    --glass-fill-3: #ffffffed;
+    --glass-well: #1f2b3b12;
+    --glass-rim: #22324825;
+    --glass-sheen: #ffffffbc;
+    --glass-chip: #f7f8f9;
+    --glow-a: #ff75243a;
+    --glow-b: #8b9fb559;
+  }
 }

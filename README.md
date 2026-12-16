@@ -18,13 +18,26 @@ npx --yes serve -l 5173 .
 
 ## 檔案
 
-- `index.html`：頁面結構
-- `css/tokens.css`：所有顏色、字體、間距、圓角、陰影（設計規則都寫在這裡）
-- `css/base.css`、`css/auth.css`：樣式與動畫
-- `js/auth.js`：切換、驗證、送出、語言
-- `js/i18n.js`：繁中與英文文案
-- `js/icons.js`：PulsoIcon 圖示
-- `vendor/`：PulsoIcon core（ISC）與 Motion（MIT），授權檔在各自資料夾
+```
+index.html              頁面結構，與玻璃折射用的 SVG 濾鏡
+css/
+  tokens.css            所有顏色、字體、間距、圓角、陰影、玻璃與光暈（60:30:10 配色寫在這裡）
+  base.css              共用基礎：重設、焦點樣式、減少動態效果
+  auth.css              版面、液體分隔、液態玻璃表單、光暈邊框、點擊漣漪
+js/
+  auth.js               液體淹過與退開的切換、驗證、送出、語言遮罩、光暈與漣漪
+  i18n.js               繁中與英文文案
+  icons.js              PulsoIcon 圖示
+vendor/
+  pulsoicon-core/       PulsoIcon core（ISC），只帶用到的 14 個圖示
+  motion/               Motion（MIT），圖示動畫用
+  motion-shim.js        把 Motion 接成 ES module，給 import map 用
+.github/workflows/
+  pages.yml             推送到 main 時部署到 GitHub Pages
+.claude/launch.json     本機預覽伺服器設定
+```
+
+授權檔在 `vendor/` 各自的資料夾裡。
 
 ## 還沒接上的地方
 

@@ -2,6 +2,10 @@
 
 登入、註冊、忘記密碼的動畫頁面，純 HTML、CSS、JS，不需要建置。
 
+線上預覽：https://liao-yu-chong.github.io/login-page/
+
+推送到 `main` 後，GitHub Actions 會自動部署（`.github/workflows/pages.yml`）。
+
 ## 怎麼開
 
 圖示用的是 ES module，所以要透過本機伺服器開，直接雙擊 `index.html` 不會動：
